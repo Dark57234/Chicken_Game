@@ -11,6 +11,7 @@
   <header class="topbar">
     <h1>🐔 Chicken Quest</h1>
     <nav id="nav">
+      <button data-screen="town">Town</button>
       <button data-screen="battle">Quest</button>
       <button data-screen="gacha">Pull</button>
       <button data-screen="home">Home</button>
@@ -28,6 +29,7 @@
   <!-- Load order matters: namespace/state -> stubs -> views -> router -->
   <script src="js/state.js"></script>
   <script src="js/stubs.js"></script>
+  <script src="js/views/town.js"></script>
   <script src="js/views/battle.js"></script>
   <script src="js/views/gacha.js"></script>
   <script src="js/views/home.js"></script>

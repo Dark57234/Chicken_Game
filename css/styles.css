@@ -130,3 +130,184 @@ main { max-width: 980px; margin: 16px auto; padding: 0 12px; }
   .scene { height: 280px; }
   .fighter { font-size: 2.6rem; }
 }
+
+/* ----- town screen (walkable overworld) ----- */
+.town { position: relative; border-radius: 12px; overflow: hidden; background: #a8d060; line-height: 0; }
+.town-canvas { display: block; margin: 0 auto; image-rendering: pixelated; outline: none; cursor: pointer; }
+.town-help { font-size: .85rem; color: #555; margin: 8px 2px 0; }
+.town-popup {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(20, 28, 40, .45); line-height: 1.4;
+}
+.town-popup-card {
+  background: #fff; border: 4px solid var(--wood); border-radius: 12px;
+  padding: 18px 26px 20px; min-width: 240px; max-width: 80%; text-align: center;
+  box-shadow: 0 6px 0 rgba(0,0,0,.25);
+}
+.town-popup-card h2 { margin: 0 0 8px; font-size: 1.6rem; color: var(--wood); }
+.town-popup-card p { margin: 0 0 14px; }
+
+/* ===== Main Town visual theme =====
+   Reuse the supplied Main_Town artwork as the shared world backdrop.
+   No new pixel art is generated; all existing game sprites remain untouched. */
+html { min-height: 100%; background: #a8d060; }
+body {
+  min-height: 100vh;
+  background-color: #a8d060;
+  background-image: url('../Images/background.png');
+  background-repeat: repeat;
+  background-position: center top;
+  background-size: 480px 320px;
+  background-attachment: fixed;
+}
+.topbar {
+  background: rgba(239, 248, 207, .94);
+  border-bottom: 4px solid #547d35;
+  box-shadow: 0 3px 0 rgba(45, 75, 36, .18);
+}
+.topbar h1 { color: #365b2c; text-shadow: 1px 1px #fff; }
+#nav button {
+  border: 2px solid #628d3e;
+  background: #f5e6b8;
+  color: #4b6332;
+  box-shadow: 0 2px 0 rgba(61, 83, 43, .2);
+}
+#nav button.active { background: #668f3f; color: #fff; }
+.eggs { color: #75511c; }
+main { max-width: 1000px; margin: 18px auto; }
+
+/* Quest uses the same supplied town artwork instead of the old generic sky. */
+.scene {
+  height: 390px;
+  border: 4px solid #547d35;
+  border-radius: 10px;
+  background-image: url('../Images/Main_Town.png');
+  background-repeat: no-repeat;
+  background-position: center 44%;
+  background-size: cover;
+  box-shadow: 0 5px 0 rgba(45, 75, 36, .22);
+}
+.quest-box {
+  top: 12px; left: 12px;
+  background: #fff0c5;
+  border: 3px solid #76502a;
+  border-radius: 5px;
+  color: #5b3b20;
+  box-shadow: 2px 3px 0 rgba(0,0,0,.2);
+}
+.home-btn { top: 86px; left: 12px; }
+.fighter {
+  padding: 7px 12px 5px;
+  border: 2px solid rgba(91, 65, 35, .7);
+  border-radius: 8px;
+  background: rgba(255, 246, 218, .88);
+  text-shadow: 0 1px #fff;
+}
+.fighter small { color: #49351f; font-weight: bold; }
+.hp-bar { border: 1px solid #593d25; }
+.battle-controls {
+  padding: 12px;
+  border: 2px solid #668b43;
+  border-radius: 9px;
+  background: rgba(247, 239, 204, .94);
+}
+.battle-controls button, .btn {
+  background: #668f3f;
+  border: 2px solid #496b30;
+  box-shadow: 0 3px 0 rgba(48, 75, 31, .25);
+}
+.battle-log { color: #4d6334; }
+
+/* Pull screen: warm parchment panel over the town world. */
+.gacha {
+  min-height: 390px;
+  border: 4px solid #668b43;
+  border-radius: 10px;
+  background: rgba(246, 237, 198, .94);
+  box-shadow: 0 5px 0 rgba(45, 75, 36, .2);
+}
+.gacha h2 { color: #547b38; }
+.gacha .hint { color: #8b682d; }
+.gacha-stage .special { color: #89612a; }
+.pull-buttons button {
+  border: 3px solid #668b43;
+  background: #fff4d2;
+  color: #547638;
+  box-shadow: 0 3px 0 rgba(48, 75, 31, .15);
+}
+.pull-results .item { border-color: #d5a842; background: #fff9e8; }
+.pull-results .item.special { background: #f2d27a; }
+
+/* Home: a cozy clearing that shares the same town backdrop. */
+.room {
+  min-height: 440px;
+  border: 4px solid #547d35;
+  border-radius: 10px;
+  padding: 22px;
+  background-image: linear-gradient(rgba(235, 246, 194, .78), rgba(183, 215, 119, .88)), url('../Images/Main_Town.png');
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 5px 0 rgba(45, 75, 36, .2);
+}
+.furn {
+  border-color: #80552b;
+  background: rgba(255, 244, 211, .78);
+  color: #594126;
+  box-shadow: 0 3px 0 rgba(75, 51, 26, .15);
+}
+.furn small { color: #594126; font-weight: bold; }
+.chest { background: rgba(255, 226, 154, .85); }
+.room-hint { color: #4c7134; text-shadow: 1px 1px #f5f1d8; }
+.room-hint.sub { color: #70512b; }
+.inventory-panel {
+  border: 3px solid #7c9b4e;
+  background: rgba(255, 249, 226, .96);
+}
+.inventory-panel li { background: #e6edc7; color: #4c6336; }
+
+/* World map: the actual town image is the map surface; existing route/nodes stay. */
+.map {
+  height: min(620px, 72vh);
+  min-height: 420px;
+  border: 4px solid #547d35;
+  border-radius: 10px;
+  background-image: url('../Images/Main_Town.png');
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 5px 0 rgba(45, 75, 36, .2);
+  overflow: hidden;
+}
+.map svg { background: rgba(255,255,255,.08); }
+.map-node {
+  color: #3d542d;
+  padding: 5px 7px;
+  border: 1px solid rgba(83, 111, 52, .45);
+  border-radius: 7px;
+  background: rgba(255, 246, 214, .9);
+  text-shadow: none;
+}
+.map-node .dot { background: #f2c65d; border-color: #a87824; }
+.map-node.current { background: #668f3f; color: #fff; }
+.map-node.current .dot { border-color: #fff; }
+.map-node.locked { background: rgba(232, 231, 207, .78); }
+.town { border: 3px solid #547d35; box-shadow: 0 5px 0 rgba(45, 75, 36, .2); }
+.town-help {
+  display: inline-block;
+  padding: 7px 10px;
+  border: 1px solid #9aaf68;
+  border-radius: 7px;
+  color: #405d2e;
+  background: rgba(247, 244, 213, .92);
+}
+.town-popup-card { background: #fff4d4; border-color: #80552b; }
+.town-popup-card h2 { color: #547b38; }
+
+@media (max-width: 640px) {
+  .topbar { justify-content: center; }
+  #nav { display: flex; flex-wrap: wrap; justify-content: center; }
+  #nav button { padding: 6px 10px; }
+  .scene { height: 320px; }
+  .fighter { padding: 5px; font-size: 2.4rem; }
+  .map { min-height: 390px; }
+  .room { padding: 12px; }
+}

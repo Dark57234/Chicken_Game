@@ -22,7 +22,7 @@
     document.getElementById("egg-count").textContent = Game.state.eggs;
   };
 
-  /** Switch to a screen by name (battle | gacha | home | map). */
+  /** Switch to a screen by name (town | battle | gacha | home | map). */
   Game.navigate = function (name) {
     const view = Game.views[name];
     if (!view) { Game.ui.toast(`Unknown screen: ${name}`); return; }

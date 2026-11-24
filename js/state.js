@@ -10,7 +10,7 @@ window.Game = {
 
   // Mock game state. Phase 3 will replace hard-coded values with real data.
   state: {
-    screen: "battle",
+    screen: "town",
     eggs: 100,
     questLevel: 1,
     location: "town",
