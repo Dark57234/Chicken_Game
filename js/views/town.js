@@ -9,8 +9,7 @@
  * - Houses and other props are solid; walking up to a door opens a pop-up.
  *   Most doors say "you can't get in"; the cottage marked HOME_HOUSE leads to
  *   the Home screen.
- * - The path leading off to the right opens the Quest pop-up (placeholder
- *   heading only – the quest background isn't finished yet).
+ * - The right-hand road leads directly into the quest.
  *
  * All coordinates below are in MAP pixels (the source image is 480 x 320).
  * The chicken's position is its FEET point.
@@ -74,6 +73,7 @@
     ZONES.find(z => x >= z.rect[0] && x <= z.rect[2] && y >= z.rect[1] && y <= z.rect[3]);
 
   Game.views.town = {
+    unmount() { cleanup?.(); },
     render(root) {
       if (cleanup) cleanup();
 
@@ -87,9 +87,7 @@
               <button class="btn" id="town-popup-ok">OK</button>
             </div>
           </div>
-        </section>
-        <p class="town-help">Move with the arrow keys / WASD or click where you want to walk.
-          Walk up to a door to knock. The path on the right leads to your next quest.</p>`;
+        </section>`;
 
       const wrap = root.querySelector(".town");
       const canvas = root.querySelector("canvas");
@@ -99,16 +97,19 @@
       const textEl = root.querySelector("#town-popup-text");
       const okBtn = root.querySelector("#town-popup-ok");
 
-      const hen = { x: 215, y: 150, facing: 1, moving: false, t: 0 };
-      let target = null;          // click-to-walk destination
-      let activeZone = null;      // zone we're standing in (prevents re-triggering)
+      const walker = Game.walker.create({
+        x: 215, y: 150, speed: SPEED, hitsSolid,
+        isPaused: () => !popup.classList.contains("hidden")
+      });
+      const hen = walker.hen;
+      walker.attach();
+      let activeZone = null;
       let popupAction = null;
       let scale = 3, viewW = 960, viewH = 489;
-      const keys = new Set();
       let running = true, last = performance.now();
 
       function resize() {
-        viewW = Math.max(280, Math.min(wrap.parentElement.clientWidth, 960));
+        viewW = Math.max(280, wrap.parentElement.clientWidth);
         scale = viewW / VIEW_W;
         viewH = Math.round(VIEW_H * scale);
         const dpr = window.devicePixelRatio || 1;
@@ -127,7 +128,7 @@
         popupAction = action || null;
         popup.classList.remove("hidden");
         okBtn.focus();
-        keys.clear(); target = null;
+        walker.stop();
       }
       function closePopup() {
         popup.classList.add("hidden");
@@ -140,8 +141,7 @@
 
       function enterZone(z) {
         if (z.kind === "quest") {
-          // Placeholder: quest background isn't finished yet, so just a heading for now.
-          showPopup(`Quest ${Game.state.questLevel}`, "Coming soon – this area is still being built.");
+          Game.navigate("battle");
         } else if (z.id === HOME_HOUSE) {
           showPopup(z.name, "Home sweet home! Heading inside…", "Go inside",
             () => Game.navigate("home"));
@@ -151,31 +151,7 @@
       }
 
       function update(dt) {
-        if (!popup.classList.contains("hidden")) { hen.moving = false; return; }
-
-        let dx = (keys.has("right") ? 1 : 0) - (keys.has("left") ? 1 : 0);
-        let dy = (keys.has("down") ? 1 : 0) - (keys.has("up") ? 1 : 0);
-        if (dx || dy) target = null;
-        else if (target) {
-          const tx = target.x - hen.x, ty = target.y - hen.y;
-          const d = Math.hypot(tx, ty);
-          if (d < 1.5) target = null;
-          else { dx = tx / d; dy = ty / d; }
-        }
-
-        hen.moving = false;
-        if (dx || dy) {
-          const len = Math.hypot(dx, dy) || 1;
-          const step = SPEED * dt;
-          const nx = hen.x + (dx / len) * step, ny = hen.y + (dy / len) * step;
-          let moved = false;
-          if (!hitsSolid(nx, hen.y)) { hen.x = nx; moved = true; }   // slide along walls
-          if (!hitsSolid(hen.x, ny)) { hen.y = ny; moved = true; }
-          if (!moved) target = null;
-          hen.moving = moved;
-          if (dx) hen.facing = dx > 0 ? 1 : -1;
-          hen.t += dt;
-        }
+        walker.update(dt);
 
         const z = zoneAt(hen.x, hen.y);
         if (!z) activeZone = null;
@@ -185,6 +161,7 @@
       function draw(now) {
         const camX = Math.max(0, Math.min(MAP_W - VIEW_W, hen.x - VIEW_W / 2));
         ctx.clearRect(0, 0, viewW, viewH);
+        if (!townImg.naturalWidth) return;
         ctx.drawImage(townImg, camX, 0, VIEW_W, VIEW_H, 0, 0, viewW, viewH);
 
         // little "Quest" signpost hint at the end of the right-hand path
@@ -208,52 +185,35 @@
         ctx.translate(px, py - hop * scale);
         ctx.scale(hen.facing, 1);
         // sprite's visible pixels end ~1px above its bottom edge; nudge so feet sit on the point
-        ctx.drawImage(henImg, -w / 2, -w + scale, w, w);
+        if (henImg.naturalWidth) ctx.drawImage(henImg, -w / 2, -w + scale, w, w);
         ctx.restore();
       }
 
       function loop(now) {
-        if (!running || !root.contains(canvas)) { if (cleanup) cleanup(); return; }
+        if (!running) return;
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         update(dt);
+        if (!running) return;
         draw(now);
         requestAnimationFrame(loop);
       }
 
-      const KEYMAP = {
-        ArrowLeft: "left", a: "left", A: "left",
-        ArrowRight: "right", d: "right", D: "right",
-        ArrowUp: "up", w: "up", W: "up",
-        ArrowDown: "down", s: "down", S: "down"
-      };
-      function onKeyDown(e) {
-        if (!popup.classList.contains("hidden")) {
-          if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); closePopup(); }
-          return;
-        }
-        const k = KEYMAP[e.key];
-        if (k) { keys.add(k); e.preventDefault(); }
-      }
-      function onKeyUp(e) { const k = KEYMAP[e.key]; if (k) keys.delete(k); }
       function onCanvasClick(e) {
         const r = canvas.getBoundingClientRect();
         const camX = Math.max(0, Math.min(MAP_W - VIEW_W, hen.x - VIEW_W / 2));
-        target = {
+        walker.setTarget({
           x: camX + (e.clientX - r.left) / scale,
           y: (e.clientY - r.top) / scale
-        };
+        });
       }
 
-      window.addEventListener("keydown", onKeyDown);
-      window.addEventListener("keyup", onKeyUp);
       window.addEventListener("resize", resize);
       canvas.addEventListener("click", onCanvasClick);
 
       cleanup = () => {
         running = false;
-        window.removeEventListener("keydown", onKeyDown);
-        window.removeEventListener("keyup", onKeyUp);
+        walker.detach();
         window.removeEventListener("resize", resize);
         cleanup = null;
       };

@@ -36,3 +36,7 @@
 ## Reflection notes (Phase 2)
 - What the LLM did well:
 - What needed manual fixing:
+
+## Quest polish
+
+Town and the side-scrolling forest quest now share keyboard and click-to-walk logic, facing, and the walking hop. The east road enters the forest directly. The forest strip uses a tighter crop for a smoother repeating road. Defeat leaves the roast sprite where Ori fell and displays a nonmodal You're BBQ sign with a restart button. A completed run awards 100 eggs.

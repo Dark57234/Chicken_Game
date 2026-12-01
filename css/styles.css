@@ -1,313 +1,543 @@
-/* ===== Chicken Quest – shared styles (skeleton) ===== */
 :root {
-  --sky: #7792dc;
-  --grass: #66ae8b;
-  --grass-light: #7cbf9a;
+  --bg-color: #5b8c3d;
+  --panel-bg: rgba(255, 255, 255, .92);
+  --accent: #e76f51;
+  --accent-hover: #d65a3c;
+  --teal: #2a9d8f;
+  --text-main: #2b2d42;
+  --text-muted: #6c757d;
   --wood: #6b3a14;
-  --accent: #fb5555;
   --gold: #fbbf3c;
-  --purple: #9a7de0;
-  --pale: #d6e0fb;
-  --ink: #1f2430;
 }
+
 * { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; }
 body {
-  margin: 0; font-family: "Trebuchet MS", system-ui, sans-serif;
-  background: #f4f6fb; color: var(--ink);
+  overflow: hidden;
+  color: var(--text-main);
+  font-family: Inter, system-ui, -apple-system, "Trebuchet MS", sans-serif;
+  background-color: var(--bg-color);
+  background-image: url('../Images/background.png');
+  background-repeat: repeat;
+  background-position: center;
+  background-size: 480px 270px;
 }
 button { font: inherit; cursor: pointer; }
 .hidden { display: none !important; }
 
-/* ----- top bar ----- */
-.topbar {
-  display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 8px; padding: 10px 16px; background: #fff;
-  border-bottom: 3px solid var(--grass);
+/* Lofi.town's floating title and action bar. */
+.top-bar {
+  position: absolute;
+  z-index: 20;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
 }
-.topbar h1 { margin: 0; font-size: 1.3rem; }
-#nav button {
-  border: 2px solid var(--grass); background: #fff; border-radius: 10px;
-  padding: 6px 14px; margin: 0 2px;
+.brand-title, .pill, .nav-button {
+  border: 0;
+  border-radius: 20px;
+  background: var(--panel-bg);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
 }
-#nav button.active { background: var(--grass); color: #fff; }
-.eggs { font-weight: bold; font-size: 1.1rem; }
+.brand-title {
+  padding: 9px 17px;
+  color: var(--text-main);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: .5px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.brand-title:hover { transform: translateY(-1px); }
+.brand-title.active { box-shadow: 0 0 0 2px rgba(42, 157, 143, .45), 0 4px 12px rgba(0,0,0,.12); }
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  pointer-events: auto;
+}
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  font-size: .9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#nav { display: flex; align-items: center; gap: 8px; }
+.nav-button {
+  padding: 9px 15px;
+  color: var(--text-main);
+  font-size: .9rem;
+  font-weight: 700;
+  transition: transform .12s ease, background .18s ease, color .18s ease;
+  white-space: nowrap;
+}
+.nav-button:hover { transform: translateY(-1px); background: #fff; }
+.nav-button.active { background: var(--teal); color: #fff; }
+.nav-button.pull-link { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(231, 111, 81, .3); }
+.nav-button.pull-link:hover { background: var(--accent-hover); }
 
-main { max-width: 980px; margin: 16px auto; padding: 0 12px; }
-.panel-title { margin: 0 0 8px; }
-
-/* ----- battle / quest screen ----- */
-.scene {
-  position: relative; height: 340px; border-radius: 12px; overflow: hidden;
-  background: linear-gradient(var(--sky) 0 62%, var(--grass) 62% 100%);
-}
-.quest-box {
-  position: absolute; top: 8px; left: 8px; background: #fff;
-  border: 3px solid #000; padding: 4px 12px; text-align: center; font-weight: bold;
-}
-.quest-box span { display: block; font-size: 1.6rem; }
-.home-btn {
-  position: absolute; top: 80px; left: 10px; font-size: 2rem;
-  background: none; border: none;
-}
-.sun { position: absolute; top: 18px; left: 46%; font-size: 2.4rem; }
-.cloud { position: absolute; font-size: 3rem; opacity: .9; }
-.cloud.c1 { top: 20px; left: 16%; } .cloud.c2 { top: 70px; left: 32%; }
-.cloud.c3 { top: 30px; left: 66%; }
-.fighter {
-  position: absolute; bottom: 50px; text-align: center; font-size: 3.6rem;
-}
-.fighter.player { left: 22%; } .fighter.snake { left: 55%; } .fighter.fox { right: 5%; }
-.fighter small { display: block; font-size: .8rem; }
-.hp-bar {
-  height: 10px; width: 80px; margin: 0 auto 4px; background: #fff;
-  border-radius: 5px; overflow: hidden;
-}
-.hp-bar i { display: block; height: 100%; background: var(--accent); }
-.battle-controls { margin-top: 12px; display: flex; gap: 8px; align-items: center; }
-.battle-controls button, .btn {
-  background: var(--accent); color: #fff; border: none; border-radius: 10px;
-  padding: 10px 18px; font-weight: bold;
-}
-.battle-log { margin-left: 8px; font-style: italic; }
-
-/* ----- gacha screen ----- */
-.gacha { background: var(--pale); border-radius: 12px; padding: 16px; min-height: 320px; }
-.gacha h2 { font-size: 2.2rem; margin: 0 0 4px; color: #5b5be6; }
-.gacha .hint { color: var(--purple); font-weight: bold; }
-.gacha-stage { display: flex; align-items: center; justify-content: center; gap: 24px; height: 150px; font-size: 4rem; }
-.gacha-stage .special { font-size: 1.1rem; color: var(--purple); font-weight: bold; }
-.pull-buttons { display: flex; gap: 16px; justify-content: center; }
-.pull-buttons button {
-  background: #fff; border: 3px solid var(--purple); color: var(--purple);
-  border-radius: 6px; padding: 12px 22px; font-weight: bold; font-size: 1.1rem;
-}
-.pull-results { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.pull-results .item { background: #fff; border-radius: 8px; padding: 6px 10px; border: 2px solid var(--gold); }
-.pull-results .item.special { background: var(--gold); }
-
-/* ----- home / inventory screen ----- */
-.room {
-  position: relative; background: var(--grass); border-radius: 12px;
-  min-height: 420px; padding: 16px;
-}
-.room-items { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
-.furn {
-  border: 5px solid var(--wood); border-radius: 6px; background: transparent;
-  font-size: 2.4rem; min-width: 110px; min-height: 130px; display: flex;
-  flex-direction: column; align-items: center; justify-content: center;
-}
-.furn small { font-size: .75rem; color: #fff; }
-.chest { min-height: 90px; background: rgba(255,255,255,.12); }
-.room-hint { color: var(--accent); font-size: 1.5rem; font-weight: bold; margin: 18px 0 4px; }
-.room-hint.sub { font-size: 1.1rem; margin-left: 24px; }
-.inventory-panel {
-  background: #fff; border-radius: 10px; padding: 12px; margin-top: 12px;
-}
-.inventory-panel ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.inventory-panel li { background: var(--pale); border-radius: 8px; padding: 6px 10px; }
-
-/* ----- map screen ----- */
-.map { position: relative; background: var(--grass); border-radius: 12px; height: 420px; }
-.map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.map-node {
-  position: absolute; transform: translate(-50%, -50%); text-align: center;
-  background: none; border: none; font-weight: bold;
-}
-.map-node .dot {
-  display: block; width: 34px; height: 34px; margin: 4px auto 0; border-radius: 50%;
-  background: var(--gold); border: 3px solid #e09a00;
-}
-.map-node.current .dot { box-shadow: 0 0 0 5px #fff; }
-.map-node.locked { opacity: .55; }
-
-/* ----- toast ----- */
-.toast {
-  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-  background: #222; color: #fff; padding: 10px 18px; border-radius: 10px;
+.instructions {
+  position: absolute;
+  z-index: 20;
+  top: 80px;
+  left: 20px;
+  max-width: min(430px, calc(100vw - 40px));
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--panel-bg);
+  color: var(--text-muted);
+  font-size: .8rem;
+  line-height: 1.45;
+  box-shadow: 0 4px 12px rgba(0,0,0,.09);
 }
 
-@media (max-width: 640px) {
-  .scene { height: 280px; }
-  .fighter { font-size: 2.6rem; }
+/* The town canvas fills the viewport; its original map and chicken sprite stay in use. */
+#screen {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 104px 20px 24px;
 }
-
-/* ----- town screen (walkable overworld) ----- */
-.town { position: relative; border-radius: 12px; overflow: hidden; background: #a8d060; line-height: 0; }
-.town-canvas { display: block; margin: 0 auto; image-rendering: pixelated; outline: none; cursor: pointer; }
-.town-help { font-size: .85rem; color: #555; margin: 8px 2px 0; }
+#screen > * { pointer-events: auto; }
+#screen[data-screen="town"] { padding: 0; }
+#screen[data-screen]:not([data-screen="town"]) {
+  overflow-y: auto;
+  background: rgba(32, 47, 37, .42);
+  backdrop-filter: blur(2px);
+}
+.town {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #a8d060;
+  line-height: 0;
+}
+.town-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  margin: 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  outline: none;
+  cursor: pointer;
+}
 .town-popup {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  background: rgba(20, 28, 40, .45); line-height: 1.4;
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 28, 40, .48);
+  line-height: 1.4;
 }
 .town-popup-card {
-  background: #fff; border: 4px solid var(--wood); border-radius: 12px;
-  padding: 18px 26px 20px; min-width: 240px; max-width: 80%; text-align: center;
-  box-shadow: 0 6px 0 rgba(0,0,0,.25);
+  width: min(420px, calc(100vw - 36px));
+  padding: 22px 26px;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0,0,0,.2);
 }
-.town-popup-card h2 { margin: 0 0 8px; font-size: 1.6rem; color: var(--wood); }
-.town-popup-card p { margin: 0 0 14px; }
+.town-popup-card h2 { margin: 0 0 8px; color: var(--text-main); font-size: 1.55rem; }
+.town-popup-card p { margin: 0 0 16px; color: var(--text-muted); }
 
-/* ===== Main Town visual theme =====
-   Reuse the supplied Main_Town artwork as the shared world backdrop.
-   No new pixel art is generated; all existing game sprites remain untouched. */
-html { min-height: 100%; background: #a8d060; }
-body {
-  min-height: 100vh;
-  background-color: #a8d060;
-  background-image: url('../Images/background.png');
-  background-repeat: repeat;
-  background-position: center top;
-  background-size: 480px 320px;
-  background-attachment: fixed;
-}
-.topbar {
-  background: rgba(239, 248, 207, .94);
-  border-bottom: 4px solid #547d35;
-  box-shadow: 0 3px 0 rgba(45, 75, 36, .18);
-}
-.topbar h1 { color: #365b2c; text-shadow: 1px 1px #fff; }
-#nav button {
-  border: 2px solid #628d3e;
-  background: #f5e6b8;
-  color: #4b6332;
-  box-shadow: 0 2px 0 rgba(61, 83, 43, .2);
-}
-#nav button.active { background: #668f3f; color: #fff; }
-.eggs { color: #75511c; }
-main { max-width: 1000px; margin: 18px auto; }
-
-/* Quest uses the same supplied town artwork instead of the old generic sky. */
+/* Existing game screens open as centered cards over the town backdrop. */
+.scene, .gacha, .room, .map { width: min(980px, 100%); }
 .scene {
-  height: 390px;
-  border: 4px solid #547d35;
-  border-radius: 10px;
+  position: relative;
+  height: min(58vh, 430px);
+  min-height: 300px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 20px;
+  background-color: #83b54c;
   background-image: url('../Images/Main_Town.png');
-  background-repeat: no-repeat;
-  background-position: center 44%;
+  background-position: center 38%;
   background-size: cover;
-  box-shadow: 0 5px 0 rgba(45, 75, 36, .22);
+  box-shadow: 0 20px 40px rgba(0,0,0,.2);
 }
 .quest-box {
-  top: 12px; left: 12px;
-  background: #fff0c5;
-  border: 3px solid #76502a;
-  border-radius: 5px;
-  color: #5b3b20;
-  box-shadow: 2px 3px 0 rgba(0,0,0,.2);
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--panel-bg);
+  color: var(--text-main);
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,.12);
 }
-.home-btn { top: 86px; left: 12px; }
+.quest-box span { display: block; font-size: 1.45rem; }
+.home-btn {
+  position: absolute;
+  top: 82px;
+  left: 16px;
+  border: 0;
+  border-radius: 50%;
+  padding: 8px;
+  background: var(--panel-bg);
+  font-size: 1.6rem;
+}
+.sun, .cloud { position: absolute; opacity: .94; }
+.sun { top: 18px; left: 46%; font-size: 2.2rem; }
+.cloud { font-size: 2.6rem; }
+.cloud.c1 { top: 20px; left: 16%; }
+.cloud.c2 { top: 70px; left: 32%; }
+.cloud.c3 { top: 30px; left: 66%; }
 .fighter {
-  padding: 7px 12px 5px;
-  border: 2px solid rgba(91, 65, 35, .7);
-  border-radius: 8px;
-  background: rgba(255, 246, 218, .88);
-  text-shadow: 0 1px #fff;
+  position: absolute;
+  bottom: 38px;
+  min-width: 94px;
+  padding: 9px 10px 7px;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(255,255,255,.9);
+  text-align: center;
+  font-size: 3.15rem;
+  box-shadow: 0 8px 18px rgba(45,55,32,.16);
 }
-.fighter small { color: #49351f; font-weight: bold; }
-.hp-bar { border: 1px solid #593d25; }
+.fighter.player { left: 22%; }
+.fighter.snake { left: 55%; }
+.fighter.fox { right: 5%; }
+.fighter small { display: block; color: var(--text-main); font-size: .75rem; font-weight: 700; }
+.hp-bar { width: 74px; height: 8px; margin: 0 auto 5px; overflow: hidden; border-radius: 8px; background: #e8e8e8; }
+.hp-bar i { display: block; height: 100%; border-radius: inherit; background: #e76f51; }
 .battle-controls {
-  padding: 12px;
-  border: 2px solid #668b43;
-  border-radius: 9px;
-  background: rgba(247, 239, 204, .94);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(980px, 100%);
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--panel-bg);
+  box-shadow: 0 8px 20px rgba(0,0,0,.12);
 }
 .battle-controls button, .btn {
-  background: #668f3f;
-  border: 2px solid #496b30;
-  box-shadow: 0 3px 0 rgba(48, 75, 31, .25);
+  border: 0;
+  border-radius: 14px;
+  padding: 10px 18px;
+  background: var(--teal);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(42,157,143,.22);
 }
-.battle-log { color: #4d6334; }
+.battle-log { color: var(--text-muted); font-size: .9rem; }
 
-/* Pull screen: warm parchment panel over the town world. */
 .gacha {
-  min-height: 390px;
-  border: 4px solid #668b43;
-  border-radius: 10px;
-  background: rgba(246, 237, 198, .94);
-  box-shadow: 0 5px 0 rgba(45, 75, 36, .2);
+  min-height: 350px;
+  padding: 26px;
+  border: 0;
+  border-radius: 24px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 20px 40px rgba(0,0,0,.2);
 }
-.gacha h2 { color: #547b38; }
-.gacha .hint { color: #8b682d; }
-.gacha-stage .special { color: #89612a; }
+.gacha h2 { margin: 0 0 5px; color: var(--text-main); font-size: 2rem; }
+.gacha .hint { color: var(--text-muted); font-weight: 600; }
+.gacha-stage { display: flex; align-items: center; justify-content: center; gap: 24px; height: 145px; font-size: 3.8rem; }
+.gacha-stage .special { color: #a97719; font-size: 1rem; font-weight: 800; }
+.pull-buttons { display: flex; justify-content: center; gap: 12px; }
 .pull-buttons button {
-  border: 3px solid #668b43;
-  background: #fff4d2;
-  color: #547638;
-  box-shadow: 0 3px 0 rgba(48, 75, 31, .15);
+  min-width: 130px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--teal);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(42,157,143,.22);
 }
-.pull-results .item { border-color: #d5a842; background: #fff9e8; }
-.pull-results .item.special { background: #f2d27a; }
+.pull-buttons button:hover { background: #238479; }
+.pull-results { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.pull-results .item { padding: 8px 12px; border: 2px solid #e9ecef; border-radius: 12px; background: #f8f9fa; }
+.pull-results .item.special { border-color: #ffd166; background: #fff6d8; }
 
-/* Home: a cozy clearing that shares the same town backdrop. */
 .room {
-  min-height: 440px;
-  border: 4px solid #547d35;
-  border-radius: 10px;
-  padding: 22px;
-  background-image: linear-gradient(rgba(235, 246, 194, .78), rgba(183, 215, 119, .88)), url('../Images/Main_Town.png');
+  position: relative;
+  min-height: 420px;
+  padding: 24px;
+  border: 0;
+  border-radius: 22px;
+  background-image: linear-gradient(rgba(235,246,194,.72), rgba(183,215,119,.82)), url('../Images/Main_Town.png');
   background-position: center;
   background-size: cover;
-  box-shadow: 0 5px 0 rgba(45, 75, 36, .2);
+  box-shadow: 0 20px 40px rgba(0,0,0,.2);
 }
+.room-items { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .furn {
-  border-color: #80552b;
-  background: rgba(255, 244, 211, .78);
+  display: flex;
+  min-width: 100px;
+  min-height: 122px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(255,255,255,.82);
   color: #594126;
-  box-shadow: 0 3px 0 rgba(75, 51, 26, .15);
+  font-size: 2.4rem;
+  box-shadow: 0 7px 16px rgba(75,51,26,.14);
 }
-.furn small { color: #594126; font-weight: bold; }
-.chest { background: rgba(255, 226, 154, .85); }
-.room-hint { color: #4c7134; text-shadow: 1px 1px #f5f1d8; }
-.room-hint.sub { color: #70512b; }
-.inventory-panel {
-  border: 3px solid #7c9b4e;
-  background: rgba(255, 249, 226, .96);
-}
-.inventory-panel li { background: #e6edc7; color: #4c6336; }
+.furn small { color: #594126; font-size: .75rem; font-weight: 800; }
+.chest { min-height: 92px; background: rgba(255,226,154,.94); }
+.room-hint { margin: 16px 0 4px; color: #365b2c; font-size: 1.15rem; font-weight: 800; }
+.room-hint.sub { margin: 0 0 12px; color: #70512b; font-size: .95rem; font-weight: 600; }
+.inventory-panel { margin-top: 14px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,.94); }
+.panel-title { margin: 0 0 8px; }
+.inventory-panel ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.inventory-panel li { padding: 7px 10px; border-radius: 10px; background: #e6edc7; }
 
-/* World map: the actual town image is the map surface; existing route/nodes stay. */
 .map {
-  height: min(620px, 72vh);
-  min-height: 420px;
-  border: 4px solid #547d35;
-  border-radius: 10px;
+  position: relative;
+  height: min(620px, 68vh);
+  min-height: 390px;
+  overflow: hidden;
+  border-radius: 22px;
+  background-color: #a8d060;
   background-image: url('../Images/Main_Town.png');
   background-position: center;
   background-size: cover;
-  box-shadow: 0 5px 0 rgba(45, 75, 36, .2);
-  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0,0,0,.2);
 }
-.map svg { background: rgba(255,255,255,.08); }
+.map svg { position: absolute; inset: 0; width: 100%; height: 100%; background: rgba(255,255,255,.08); }
 .map-node {
-  color: #3d542d;
-  padding: 5px 7px;
-  border: 1px solid rgba(83, 111, 52, .45);
-  border-radius: 7px;
-  background: rgba(255, 246, 214, .9);
-  text-shadow: none;
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255,255,255,.92);
+  color: var(--text-main);
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,.14);
 }
-.map-node .dot { background: #f2c65d; border-color: #a87824; }
-.map-node.current { background: #668f3f; color: #fff; }
+.map-node .dot { display: block; width: 28px; height: 28px; margin: 5px auto 0; border: 3px solid #d49a22; border-radius: 50%; background: var(--gold); }
+.map-node.current { background: var(--teal); color: #fff; }
 .map-node.current .dot { border-color: #fff; }
-.map-node.locked { background: rgba(232, 231, 207, .78); }
-.town { border: 3px solid #547d35; box-shadow: 0 5px 0 rgba(45, 75, 36, .2); }
-.town-help {
-  display: inline-block;
-  padding: 7px 10px;
-  border: 1px solid #9aaf68;
-  border-radius: 7px;
-  color: #405d2e;
-  background: rgba(247, 244, 213, .92);
-}
-.town-popup-card { background: #fff4d4; border-color: #80552b; }
-.town-popup-card h2 { color: #547b38; }
+.map-node.locked { opacity: .6; }
 
-@media (max-width: 640px) {
-  .topbar { justify-content: center; }
-  #nav { display: flex; flex-wrap: wrap; justify-content: center; }
-  #nav button { padding: 6px 10px; }
-  .scene { height: 320px; }
-  .fighter { padding: 5px; font-size: 2.4rem; }
-  .map { min-height: 390px; }
-  .room { padding: 12px; }
+.toast {
+  position: fixed;
+  z-index: 100;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 11px 18px;
+  border-radius: 14px;
+  background: rgba(35, 38, 48, .94);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(0,0,0,.2);
 }
+
+/* Full-screen quest field, with the supplied forest artwork tiled behind the fight. */
+.quest-stage {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #426c3c;
+}
+.quest-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.quest-hud {
+  position: absolute;
+  z-index: 2;
+  top: 98px;
+  left: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+}
+.quest-hud-card {
+  width: min(270px, calc(50vw - 28px));
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: var(--panel-bg);
+  box-shadow: 0 5px 16px rgba(0,0,0,.15);
+}
+.quest-hud-heading { display: flex; justify-content: space-between; gap: 12px; font-size: .76rem; }
+.quest-hud-heading strong { letter-spacing: .04em; }
+.quest-hud-heading span { color: var(--text-muted); font-weight: 700; white-space: nowrap; }
+.quest-health-track { height: 10px; margin-top: 8px; overflow: hidden; border-radius: 8px; background: #e3e5e4; }
+.quest-health-track i { display: block; width: 100%; height: 100%; border-radius: inherit; background: #2a9d8f; transition: width .16s ease; }
+.fox-health-track i { background: #e76f51; }
+.quest-hud-card p { margin: 7px 0 0; color: var(--text-muted); font-size: .78rem; font-weight: 700; }
+.fox-hud { border: 1px solid rgba(231,111,81,.28); }
+.quest-message {
+  position: absolute;
+  z-index: 2;
+  bottom: 88px;
+  left: 20px;
+  max-width: min(470px, calc(100vw - 40px));
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.9);
+  color: var(--text-main);
+  font-size: .86rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0,0,0,.12);
+}
+.quest-controls {
+  position: absolute;
+  z-index: 2;
+  right: 20px;
+  bottom: 18px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: auto;
+  padding: 10px 12px 10px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--panel-bg);
+  color: var(--text-muted);
+  font-size: .84rem;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0,0,0,.15);
+}
+.quest-controls b { padding: 0 5px; color: #a6aaa8; }
+.quest-attack {
+  border: 0;
+  border-radius: 13px;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(231,111,81,.28);
+}
+.quest-attack:hover { background: var(--accent-hover); }
+.quest-attack:disabled { opacity: .55; cursor: default; }
+.quest-attack kbd {
+  margin-left: 5px;
+  padding: 2px 6px;
+  border: 1px solid rgba(255,255,255,.6);
+  border-radius: 6px;
+  background: rgba(255,255,255,.18);
+  color: #fff;
+  font: inherit;
+}
+.quest-end-sign {
+  position: absolute;
+  z-index: 10;
+  top: 18%;
+  left: 50%;
+  width: min(400px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.quest-end-sign::before {
+  position: absolute;
+  z-index: 0;
+  top: 72%;
+  left: calc(50% - 10px);
+  width: 20px;
+  height: 180px;
+  border: 3px solid #633a1e;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #70451f, #9a6434 48%, #70451f);
+  box-shadow: 0 5px 8px rgba(0,0,0,.25);
+  content: "";
+}
+.quest-sign-board {
+  position: relative;
+  z-index: 1;
+  padding: 16px 20px 18px;
+  border: 5px solid #633a1e;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #c58d4b, #a66c35 56%, #c18745);
+  color: #fff8df;
+  text-align: center;
+  box-shadow: inset 0 0 0 2px rgba(255,236,190,.35), 0 8px 20px rgba(0,0,0,.25);
+}
+.quest-sign-kicker { display: block; margin-bottom: 4px; color: #ffebbb; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.quest-sign-board h2 { margin: 0 0 6px; color: #fff8df; font-size: 1.7rem; text-shadow: 0 2px 0 rgba(67,39,19,.36); }
+.quest-sign-board p { margin: 0 0 14px; color: #fff1d1; font-weight: 600; }
+.quest-outcome-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; pointer-events: auto; }
+.quest-secondary { border: 0; border-radius: 14px; padding: 10px 16px; background: #f5e6ca; color: #50341f; font-weight: 800; }
+
+@media (max-width: 720px) {
+  .top-bar { top: 12px; left: 12px; right: 12px; align-items: flex-start; gap: 8px; }
+  .header-actions { flex-wrap: wrap; gap: 6px; }
+  #nav { flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .brand-title, .pill, .nav-button { padding: 8px 11px; font-size: .78rem; }
+  .instructions { top: 70px; left: 12px; max-width: calc(100vw - 24px); font-size: .72rem; }
+  #screen { padding: 160px 12px 18px; }
+  #screen[data-screen="town"] { padding: 0; }
+  .scene { height: min(48vh, 340px); min-height: 260px; border-radius: 18px; }
+  .fighter { bottom: 24px; min-width: 76px; padding: 7px; font-size: 2.4rem; }
+  .fighter.player { left: 14%; }
+  .fighter.snake { left: 45%; }
+  .fighter.fox { right: 3%; }
+  .battle-controls { flex-wrap: wrap; }
+  .gacha { padding: 22px 16px; }
+  .room { min-height: 390px; padding: 16px; }
+  .furn { min-width: 76px; min-height: 100px; font-size: 2rem; }
+  .map { height: 58vh; min-height: 340px; }
+  .quest-hud { top: 125px; left: 12px; gap: 7px; }
+  .quest-hud-card { width: min(240px, calc(50vw - 20px)); padding: 9px 10px; }
+  .quest-hud-heading { flex-wrap: wrap; gap: 3px 8px; font-size: .68rem; }
+  .quest-hud-card p { font-size: .7rem; }
+  .quest-message { bottom: 82px; left: 12px; max-width: calc(100vw - 24px); font-size: .76rem; }
+  .quest-controls { right: 12px; bottom: 12px; left: 12px; padding: 8px 9px 8px 12px; font-size: .72rem; }
+  .quest-attack { padding: 9px 11px; font-size: .78rem; white-space: nowrap; }
+  .quest-end-sign { top: 30%; }
+  .quest-sign-board { padding: 13px 14px 15px; }
+  .quest-sign-board h2 { font-size: 1.35rem; }
+  .quest-sign-board p { font-size: .82rem; }
+}
+
+@media (max-width: 430px) {
+  .top-bar { flex-direction: column; align-items: flex-start; }
+  .header-actions { width: 100%; justify-content: flex-start; }
+  #nav { justify-content: flex-start; }
+  .instructions { top: 132px; }
+  #screen { padding-top: 205px; }
+  #screen[data-screen="town"] { padding: 0; }
+  .room-items { justify-content: center; }
+  .room-hint { font-size: 1rem; }
+  .pull-buttons { gap: 8px; }
+  .pull-buttons button { min-width: 0; flex: 1; padding: 11px 8px; }
+  .quest-hud { top: 192px; right: 12px; flex-direction: column; }
+  .quest-hud-card { width: min(270px, calc(100vw - 24px)); }
+  .quest-message { bottom: 82px; }
+  .quest-controls { gap: 7px; }
+  .quest-controls > span { max-width: 58%; }
+  .quest-end-sign { top: 45%; }
+}
+
+/* Keep the roast visible on the field after a defeat. */
+.quest-defeat-sign::before { display: none; }

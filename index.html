@@ -3,32 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Chicken Quest</title>
+  <title>Chicken Town</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- Top bar: title, egg currency, and navigation between screens -->
-  <header class="topbar">
-    <h1>🐔 Chicken Quest</h1>
-    <nav id="nav">
-      <button data-screen="town">Town</button>
-      <button data-screen="battle">Quest</button>
-      <button data-screen="gacha">Pull</button>
-      <button data-screen="home">Home</button>
-      <button data-screen="map">Map</button>
-    </nav>
-    <div class="eggs">🥚 <span id="egg-count">0</span></div>
+  <header class="top-bar">
+    <button class="brand-title" id="location-title" type="button" aria-label="Return to Chicken Town">CHICKEN TOWN</button>
+    <div class="header-actions">
+      <div class="pill" aria-label="Egg balance">🥚 <span><span id="egg-count">100</span> Eggs</span></div>
+      <nav id="nav" aria-label="Game screens">
+        <button class="nav-button" data-screen="battle" type="button">⚔ Quests</button>
+        <button class="nav-button" data-screen="home" type="button">⌂ Cabin</button>
+        <button class="nav-button" data-screen="map" type="button">Map</button>
+        <button class="nav-button pull-link" data-screen="gacha" type="button">✨ Pull</button>
+      </nav>
+    </div>
   </header>
 
-  <!-- Each screen's view module renders into this container -->
+  <div class="instructions">Walk with <strong>WASD</strong> or the <strong>arrow keys</strong>, or click a spot to move. Visit your cottage or head right for a quest.</div>
+
   <main id="screen" aria-live="polite"></main>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <!-- Toast area for stub feedback / messages -->
-  <div id="toast" class="toast hidden"></div>
-
-  <!-- Load order matters: namespace/state -> stubs -> views -> router -->
   <script src="js/state.js"></script>
   <script src="js/stubs.js"></script>
+  <script src="js/walker.js"></script>
   <script src="js/views/town.js"></script>
   <script src="js/views/battle.js"></script>
   <script src="js/views/gacha.js"></script>

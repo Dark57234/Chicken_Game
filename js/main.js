@@ -7,6 +7,15 @@
   const screenEl = document.getElementById("screen");
   const navEl = document.getElementById("nav");
   const toastEl = document.getElementById("toast");
+  const locationTitle = document.getElementById("location-title");
+  const instructionsEl = document.querySelector(".instructions");
+  const screenTitles = {
+    town: "CHICKEN TOWN",
+    battle: "QUEST BATTLE",
+    gacha: "EGG SUMMONS",
+    home: "YOUR CABIN",
+    map: "WORLD MAP"
+  };
   let toastTimer = null;
 
   /** Show a short message at the bottom of the screen. */
@@ -26,7 +35,13 @@
   Game.navigate = function (name) {
     const view = Game.views[name];
     if (!view) { Game.ui.toast(`Unknown screen: ${name}`); return; }
+    Game.views[Game.state.screen]?.unmount?.();
     Game.state.screen = name;
+    screenEl.dataset.screen = name;
+    locationTitle.textContent = screenTitles[name] || "CHICKEN TOWN";
+    locationTitle.classList.toggle("active", name === "town");
+    locationTitle.setAttribute("aria-label", name === "town" ? "Chicken Town" : "Return to Chicken Town");
+    instructionsEl.classList.toggle("hidden", name !== "town");
     navEl.querySelectorAll("button").forEach(b =>
       b.classList.toggle("active", b.dataset.screen === name));
     view.render(screenEl);
@@ -37,6 +52,8 @@
     const btn = e.target.closest("button[data-screen]");
     if (btn) Game.navigate(btn.dataset.screen);
   });
+
+  locationTitle.addEventListener("click", () => Game.navigate("town"));
 
   Game.navigate(Game.state.screen);
 })(window.Game);
