@@ -7,7 +7,6 @@ Extract the entire ZIP, then open **index.html** in a desktop browser. The game 
 | A. Functional app draft | Open index.html. The playable loop runs from town to forest combat to the result screen. |
 | B. Integration and debugging | PROMPT_LOG.md records the requests, implementation decisions, test method and results. |
 | C. Code quality review | REFACTORING_LOG.md reviews five critical sections and identifies the changes applied. |
-| Individual submission | Each student completes a separate copy of SELF_EVALUATION.md. |
 
 ## Play the draft
 
