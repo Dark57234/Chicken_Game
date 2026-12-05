@@ -1,7 +1,5 @@
 # Prompt Log – Phase 2 (UI/UX and Generated Skeleton)
 
-> Fill in the group member names and the exact LLM/version used before submitting.
-> Prompts below are the ones used for this phase; edit to match what your group actually ran.
 
 ## Prompt 1 – Project structure
 **Prompt:** "Using the attached whiteboard wireframes (quest battle scene, pull gamble screen, home/inventory room, world map), design a multi-file plain HTML/CSS/JS project with separate view modules per screen, a shared state file, a stubs file for core logic, and a router."
