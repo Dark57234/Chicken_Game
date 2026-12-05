@@ -80,6 +80,7 @@
       root.innerHTML = `
         <section class="town" aria-label="Main Town">
           <canvas class="town-canvas" tabindex="0"></canvas>
+          <button class="town-quest-marker" type="button" aria-label="Enter forest quest">Quest &#9656;</button>
           <div class="town-popup hidden" role="dialog" aria-modal="true">
             <div class="town-popup-card">
               <h2 id="town-popup-title"></h2>
@@ -92,6 +93,8 @@
       const wrap = root.querySelector(".town");
       const canvas = root.querySelector("canvas");
       const ctx = canvas.getContext("2d");
+      const marker = root.querySelector(".town-quest-marker");
+      marker.onclick = () => { walker.stop(); Game.ui.offerQuest(); };
       const popup = root.querySelector(".town-popup");
       const titleEl = root.querySelector("#town-popup-title");
       const textEl = root.querySelector("#town-popup-text");
@@ -99,7 +102,7 @@
 
       const walker = Game.walker.create({
         x: 215, y: 150, speed: SPEED, hitsSolid,
-        isPaused: () => !popup.classList.contains("hidden")
+        isPaused: () => Game.ui.promptOpen() || !popup.classList.contains("hidden")
       });
       const hen = walker.hen;
       walker.attach();
@@ -141,7 +144,8 @@
 
       function enterZone(z) {
         if (z.kind === "quest") {
-          Game.navigate("battle");
+          walker.stop();
+          Game.ui.offerQuest();
         } else if (z.id === HOME_HOUSE) {
           showPopup(z.name, "Home sweet home! Heading inside…", "Go inside",
             () => Game.navigate("home"));
@@ -164,14 +168,8 @@
         if (!townImg.naturalWidth) return;
         ctx.drawImage(townImg, camX, 0, VIEW_W, VIEW_H, 0, 0, viewW, viewH);
 
-        // little "Quest" signpost hint at the end of the right-hand path
-        const bob = Math.sin(now / 300) * 1.5;
-        ctx.font = `bold ${Math.round(4.2 * scale)}px "Trebuchet MS", sans-serif`;
-        ctx.textAlign = "right";
-        ctx.lineWidth = Math.max(2, scale * 0.9); ctx.lineJoin = "round";
-        ctx.strokeStyle = "#1f2430"; ctx.fillStyle = "#fff";
-        ctx.strokeText("Quest ▶", (438 - camX) * scale, (98 + bob) * scale);
-        ctx.fillText("Quest ▶", (438 - camX) * scale, (98 + bob) * scale);
+        marker.style.left = ((448 - camX) * scale) + "px";
+        marker.style.top = ((98 + Math.sin(now / 300)) * scale) + "px";
 
         // chicken: shadow, then sprite (bobs while walking, flips to face left)
         const px = (hen.x - camX) * scale, py = hen.y * scale;

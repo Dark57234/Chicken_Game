@@ -450,6 +450,18 @@ button { font: inherit; cursor: pointer; }
   color: #fff;
   font: inherit;
 }
+.quest-hud-card, .quest-message, .quest-controls {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  color: white;
+  text-shadow: 0 1px 3px #132318, 1px 0 2px #132318, -1px 0 2px #132318;
+  pointer-events: none;
+}
+.quest-hud-heading span, .quest-hud-card p { color: inherit; }
+.quest-controls .quest-attack { pointer-events: auto; }
+.quest-attack img { width: 1.4em; height: 1.4em; vertical-align: middle; image-rendering: pixelated; }
+
 .quest-end-sign {
   position: absolute;
   z-index: 10;
@@ -541,3 +553,32 @@ button { font: inherit; cursor: pointer; }
 
 /* Keep the roast visible on the field after a defeat. */
 .quest-defeat-sign::before { display: none; }
+
+.nav-button small { display: block; font-size: .62rem; line-height: 1.1; letter-spacing: .03em; }
+.quest-loading {
+  position: fixed; inset: 0; z-index: 25; display: grid; place-items: center;
+  padding: 20px; overflow: auto; color: #fff1cf; background: #171b16;
+  text-align: center; font-family: ui-monospace, monospace;
+}
+.quest-loading div { width: min(100%, 30rem); margin: auto; }
+.quest-loading img { width: min(34vw, 24vh, 170px); image-rendering: pixelated; }
+.quest-loading h1, .game-prompt h2 { margin: .6em 0; font: bold clamp(1.35rem, 4vw, 2rem) ui-monospace, monospace; }
+.quest-loading progress { width: min(75%, 18rem); height: .85rem; accent-color: #f9b447; }
+.quest-loading strong { display: block; margin: 1.2rem 0 .45rem; color: #f9b447; }
+.quest-loading p { min-height: 4em; line-height: 1.45; }
+.game-prompt, .town-quest-marker, .game-prompt button, .quest-loading button {
+  border: 3px solid #382412; background: #ffe0a1; color: #422c1a;
+  box-shadow: 0 3px 0 #251b10; font: bold 1rem ui-monospace, monospace;
+}
+.game-prompt { width: min(90vw, 23rem); padding: 1.25rem; text-align: center; }
+.game-prompt::backdrop { background: rgba(20, 26, 19, .65); }
+.game-prompt p { margin: .5rem 0 1.25rem; }
+.game-prompt form { display: flex; justify-content: center; gap: .75rem; }
+.game-prompt button, .quest-loading button { padding: .55rem .75rem; }
+.game-prompt button[value="enter"] { background: #405d36; color: white; }
+.town-quest-marker {
+  position: absolute; transform: translate(-50%, -100%); padding: .25em .5em;
+  font-size: clamp(.7rem, 1.55vw, 1.2rem); line-height: 1.1; white-space: nowrap;
+}
+.town-quest-marker:focus-visible, .game-prompt button:focus-visible { outline: 3px solid #16918b; outline-offset: 2px; }
+body:has(.quest-loading) .top-bar { visibility: hidden; }

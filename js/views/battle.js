@@ -13,19 +13,30 @@
   const TOWN_SPEED = 62;
 
   const backgroundImage = new Image();
-  backgroundImage.src = "Images/Quest_Background.png";
+  backgroundImage.dataset.path = "Images/Quest_Background.png";
   const chickenImage = new Image();
-  chickenImage.src = "Images/OriChicken.png";
+  chickenImage.dataset.path = "Images/OriChicken.png";
   const snakeImage = new Image();
-  snakeImage.src = "Images/Snake_enemy1.png";
+  snakeImage.dataset.path = "Images/Snake_enemy1.png";
+  const swordImage = new Image();
+  swordImage.dataset.path = "Images/Sword.png";
   const foxImage = new Image();
-  foxImage.src = "Images/Fox_Boss.png";
+  foxImage.dataset.path = "Images/Fox_Boss.png";
   const roastedImage = new Image();
-  roastedImage.src = "Images/Roasted_chicken_death.png";
+  roastedImage.dataset.path = "Images/Roasted_chicken_death.png";
 
   let cleanup = null;
 
   Game.views.battle = {
+    async prepare(onProgress) {
+      const art = [backgroundImage, chickenImage, snakeImage, swordImage, foxImage, roastedImage];
+      let loaded = 0;
+      await Promise.all(art.map(async image => {
+        if (!image.naturalWidth) image.src = image.dataset.path;
+        await image.decode();
+        onProgress(++loaded, art.length);
+      }));
+    },
     unmount() { cleanup?.(); },
     render(root) {
       if (cleanup) cleanup();
@@ -47,7 +58,7 @@
           <p class="quest-message" id="quest-message" role="status" aria-live="polite">Move with WASD, arrows, or click a spot. Press J to attack.</p>
           <div class="quest-controls">
             <span>Move: WASD / arrows / click <b>•</b> Attack: J</span>
-            <button class="quest-attack" id="quest-attack" type="button">⚔ Attack <kbd>J</kbd></button>
+            <button class="quest-attack" id="quest-attack" type="button"><img src="Images/Sword.png" alt=""> Attack <kbd>J</kbd></button>
           </div>
           <div class="quest-end-sign hidden" id="quest-outcome">
             <div class="quest-sign-board">
@@ -125,6 +136,8 @@
         if (!player.x) player.x = width * .32;
         player.x = clamp(player.x, 36, width - 36);
         if (boss) {
+          boss.targetX = clamp(boss.targetX, 36, width - 36);
+          boss.targetY = clamp(boss.targetY, height * .44, height * .75);
           boss.size = clamp(height * .22, 112, 205);
           boss.x = clamp(boss.x, boss.size * .45, width - boss.size * .45);
           boss.y = clamp(boss.y, height * .44, height * .75);
@@ -207,7 +220,8 @@
           mode: "charge",
           timer: 1.2,
           attackNumber: 0,
-          chargeDirection: -1,
+          targetX: player.x, targetY: player.y,
+          waveDirection: -1, waveLanes: [],
           chargeHit: false
         };
         foxHud.classList.remove("hidden");
@@ -305,7 +319,7 @@
           enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
           const dx = player.x - enemy.x;
           const dy = player.y - enemy.y;
-          enemy.facing = dx < 0 ? -1 : 1;
+          if (Math.abs(dx) > 1) enemy.facing = Math.sign(dx);
           if (Math.abs(dx) > 8) enemy.x += Math.sign(dx) * 92 * dt;
           if (Math.abs(dy) > 4) enemy.y += Math.sign(dy) * 44 * dt;
 
@@ -322,7 +336,7 @@
       function updateBoss(dt) {
         if (!boss) return;
         boss.hitFlash = Math.max(0, boss.hitFlash - dt);
-        boss.facing = player.x < boss.x ? -1 : 1;
+        if (boss.state === "idle" && Math.abs(player.x - boss.x) > 1) boss.facing = Math.sign(player.x - boss.x);
         const standOff = player.size * .7 + boss.size * .32;
         if (boss.state === "idle") {
           if (boss.x - player.x > standOff + 18) boss.x -= Math.min(75 * dt, boss.x - player.x - standOff);
@@ -332,34 +346,51 @@
             boss.attackNumber++;
             boss.state = "tell";
             boss.timer = .72;
-            boss.chargeDirection = player.x < boss.x ? -1 : 1;
+            boss.targetX = player.x;
+            boss.targetY = player.y;
+            if (boss.mode === "wave") {
+              boss.waveDirection = Math.sign(player.x - boss.x) || boss.facing;
+              const gap = 1 + Math.floor(Math.random() * 7);
+              boss.waveLanes = Array.from({ length: 10 }, (_, i) => i)
+                .filter(i => i !== gap && i !== gap + 1);
+              // Even a chicken on the opposite edge can reach the opening during the tell.
+              boss.timer = Math.max(.95, height * .31 / (TOWN_SPEED * movementScale) + .22);
+            }
             boss.chargeHit = false;
-            setMessage(boss.mode === "charge" ? "Fox is winding up a charge—dodge!" : "Fox is gathering a shockwave—move!", .8);
+            setMessage(boss.mode === "charge" ? "Fox charge! Dodge the marked spot." : "Shockwave! Move into the opening.", boss.timer);
           }
         } else if (boss.state === "tell") {
           boss.timer -= dt;
           if (boss.timer <= 0) {
             if (boss.mode === "charge") {
               boss.state = "charge";
-              boss.timer = .48;
+
             } else {
-              const direction = player.x < boss.x ? -1 : 1;
-              projectiles.push({ x: boss.x + direction * boss.size * .28, y: player.y, vx: direction * 420, radius: 17 });
+              for (const lane of boss.waveLanes) {
+                projectiles.push({ x: boss.x, lane, vx: boss.waveDirection * Math.max(230, width * .55) });
+              }
               boss.state = "recover";
               boss.timer = .72;
               boss.timerAfterAttack = 1.35;
             }
           }
         } else if (boss.state === "charge") {
-          boss.x = clamp(boss.x + boss.chargeDirection * 470 * dt, boss.size * .45, width - boss.size * .45);
-          boss.timer -= dt;
-          const hitX = Math.abs(player.x - boss.x) < player.size * .42 + boss.size * .27;
-          const hitY = Math.abs(player.y - boss.y) < player.size * .65;
-          if (!boss.chargeHit && hitX && hitY) {
+          const dx = boss.targetX - boss.x, dy = boss.targetY - boss.y;
+          const distance = Math.hypot(dx, dy);
+          const step = Math.max(470, width * .82) * dt;
+          const fraction = distance ? Math.min(1, step / distance) : 1;
+          const oldX = boss.x, oldY = boss.y;
+          boss.x += dx * fraction;
+          boss.y += dy * fraction;
+          // Test the whole step so a long frame cannot skip a contact.
+          const sx = boss.x - oldX, sy = boss.y - oldY;
+          const along = clamp(((player.x - oldX) * sx + (player.y - oldY) * sy) / (sx*sx + sy*sy || 1), 0, 1);
+          if (!boss.chargeHit && Math.abs(oldX + along*sx - player.x) < player.size * .42 + boss.size * .27 &&
+              Math.abs(oldY + along*sy - player.y) < player.size * .65) {
             boss.chargeHit = true;
             takeDamage(BOSS_DAMAGE, "Fox charge");
           }
-          if (boss.timer <= 0) {
+          if (fraction === 1) {
             boss.state = "recover";
             boss.timer = .72;
             boss.timerAfterAttack = 1.35;
@@ -374,9 +405,11 @@
         }
 
         projectiles.forEach(projectile => {
+          const oldX = projectile.x;
           projectile.x += projectile.vx * dt;
-          if (Math.abs(projectile.x - player.x) < projectile.radius + player.size * .3 &&
-              Math.abs(projectile.y - player.y) < player.size * .6) {
+          const reach = waveRadius() + player.size * .22;
+          if (player.x >= Math.min(oldX, projectile.x) - reach && player.x <= Math.max(oldX, projectile.x) + reach &&
+              Math.abs(laneY(projectile.lane) - player.y) <= height * .031 * .65) {
             takeDamage(BOSS_DAMAGE, "Fox shockwave");
             projectile.x = projectile.vx > 0 ? width + 100 : -100;
           }
@@ -448,6 +481,9 @@
         ctx.restore();
       }
 
+      function laneY(lane) { return height * (.44 + (lane + .5) * .031); }
+      function waveRadius() { return height * .031 * .42; }
+
       function draw() {
         ctx.clearRect(0, 0, width, height);
         ctx.imageSmoothingEnabled = false;
@@ -455,27 +491,39 @@
 
         enemies.forEach(enemy => {
           drawShadow(enemy.x, enemy.y, enemy.width);
-          drawImageSprite(snakeImage, SNAKE_SOURCE, enemy.x, enemy.y, enemy.width, enemy.height, enemy.facing, enemy.hitFlash);
+          drawImageSprite(snakeImage, SNAKE_SOURCE, enemy.x, enemy.y, enemy.width, enemy.height, -enemy.facing, enemy.hitFlash);
           drawHealthBar(enemy.x, enemy.y - enemy.height - 13, enemy.width * .68, enemy.hp, 50);
         });
 
         if (boss) {
           if (boss.state === "tell" && boss.mode === "charge") {
-            ctx.fillStyle = "rgba(231, 111, 81, .26)";
-            const warningX = boss.chargeDirection < 0 ? 0 : boss.x;
-            const warningW = boss.chargeDirection < 0 ? boss.x : width - boss.x;
-            ctx.fillRect(warningX, boss.y - boss.size * .48, warningW, boss.size * .56);
+            ctx.strokeStyle = "rgba(255, 132, 76, .75)";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(boss.x, boss.y);
+            ctx.lineTo(boss.targetX, boss.targetY);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(boss.targetX, boss.targetY, player.size * .34, player.size * .13, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (boss.state === "tell" && boss.mode === "wave") {
+            const edge = boss.waveDirection > 0 ? width : 0;
+            for (const lane of boss.waveLanes) {
+              const y = laneY(lane) - player.size * .42;
+              ctx.fillStyle = "rgba(255, 142, 59, .3)";
+              ctx.fillRect(boss.x, y - waveRadius(), edge - boss.x, waveRadius() * 2);
+            }
           }
           drawShadow(boss.x, boss.y, boss.size);
           drawImageSprite(foxImage, FOX_SOURCE, boss.x, boss.y, boss.size, boss.size, boss.facing, boss.hitFlash);
           projectiles.forEach(projectile => {
             ctx.fillStyle = "#f08b49";
             ctx.beginPath();
-            ctx.arc(projectile.x, projectile.y - player.size * .42, projectile.radius, 0, Math.PI * 2);
+            ctx.arc(projectile.x, laneY(projectile.lane) - player.size * .42, waveRadius(), 0, Math.PI * 2);
             ctx.fill();
             ctx.fillStyle = "#fff0a5";
             ctx.beginPath();
-            ctx.arc(projectile.x, projectile.y - player.size * .42, projectile.radius * .43, 0, Math.PI * 2);
+            ctx.arc(projectile.x, laneY(projectile.lane) - player.size * .42, waveRadius() * .43, 0, Math.PI * 2);
             ctx.fill();
           });
           if (boss.state === "tell") {
@@ -495,13 +543,15 @@
           drawImageSprite(chickenImage, null, player.x, player.y - hop, player.size, player.size, player.facing);
         }
         ctx.globalAlpha = 1;
-        if (player.attackTimer > 0) {
-          ctx.strokeStyle = "#fff5b7";
-          ctx.lineWidth = Math.max(5, player.size * .08);
-          ctx.beginPath();
-          const slashX = player.x + player.facing * player.size * .38;
-          ctx.arc(slashX, player.y - player.size * .62, player.size * .48, player.facing < 0 ? .2 : Math.PI + .2, player.facing < 0 ? Math.PI - .2 : Math.PI * 2 - .2, player.facing < 0);
-          ctx.stroke();
+        if (player.attackTimer > 0 && ready(swordImage)) {
+          const progress = 1 - player.attackTimer / .2;
+          const size = player.size * 1.25;
+          ctx.save();
+          ctx.translate(player.x + player.facing * player.size * .28, player.y - player.size * .48);
+          ctx.scale(player.facing, 1);
+          ctx.rotate(-.78 + progress * 2.2);
+          ctx.drawImage(swordImage, -size * .13, -size * .86, size, size);
+          ctx.restore();
         }
       }
 
@@ -509,12 +559,13 @@
         if (!running) return;
         const dt = Math.min(.05, (now - lastFrame) / 1000);
         lastFrame = now;
-        update(dt);
+        if (!Game.ui.promptOpen()) update(dt);
         draw();
         frameId = requestAnimationFrame(loop);
       }
 
       function onKeyDown(event) {
+        if (Game.ui.promptOpen()) return;
         if (event.key === "Escape") { Game.navigate("town"); return; }
         if ((event.key === "j" || event.key === "J") && !event.repeat) {
           event.preventDefault();
