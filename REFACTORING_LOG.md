@@ -1,0 +1,13 @@
+# Phase 3 refactoring log
+
+The review follows the player’s path from starting a quest to collecting a reward. The five sections below determine whether input reaches the right scene, hits the right enemy and produces the right result.
+
+| Critical section | Review finding | Change or decision | Verification |
+|---|---|---|---|
+| 1. Quest entry and loading — js/main.js, loadBattle | Both entry points need identical loading and error handling. Starting combat early would expose missing artwork. | Retained one router and one asynchronous loader. The loader waits for image decoding and restores navigation in finally. | Chrome opened the quest from both entrances and displayed the loading artwork, fact and canvas. Asset-failure recovery was reviewed in code only. |
+| 2. Movement input — js/walker.js, onKeyDown | Pausing frame updates left a separate listener able to queue movement while a battle dialog was open. | Added the shared prompt-open check before accepting movement keys. Keyup still clears held keys. | A blocked keypress produced zero movement. A fresh press after dismissal moved the chicken. |
+| 3. Sword targeting — js/quest.js, swordTarget | The former filter/map/filter/sort chain allocated intermediate arrays and sorted targets to find a single minimum. | Extracted a side-effect-free, single-pass selection function. It preserves facing tolerance, weighted vertical distance, reach and first-candidate tie behavior. Time changes from O(n log n) to O(n), with constant auxiliary space. | Focused checks covered closest target, out-of-range and behind-player rejection, and facing reversal. The battle button still produced a miss or a damaging hit. |
+| 4. Enemy progression and boss attacks — js/views/battle.js, attack and updateBoss | Snake quotas and fox HP appeared in both state and HUD text. Divergent values could show the wrong boss health or progress. | Centralized the quota, enemy HP, sword damage and reward in the frozen forestQuest table. Removed the superseded combat mocks. Kept charge targeting and wave lane selection in the encounter update. | Ten two-hit snake defeats triggered the fox. The boss HUD and starting HP agreed. Earlier combat simulation checked the charge endpoint and volley gap. |
+| 5. Outcome, reward and restart — js/views/battle.js, finishQuest | Multiple updates after a final hit could grant rewards more than once without a terminal-state guard. | Retained the existing guard. Victory updates the egg balance once. Restart mounts fresh encounter state. | Extra attack input after victory left the balance unchanged. Defeat awarded nothing. Restart restored 100 HP. |
+
+The Phase 2 prototypes for Map, Cabin and Pull remain behind Coming soon dialogs. They are outside the playable quest reviewed here.

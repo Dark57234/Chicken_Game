@@ -1,42 +1,39 @@
-# Prompt Log – Phase 2 (UI/UX and Generated Skeleton)
+# Phase 3 prompt log | Chicken Town
 
-> Fill in the group member names and the exact LLM/version used before submitting.
-> Prompts below are the ones used for this phase; edit to match what your group actually ran.
+AI tool used for this revision: ChatGPT Codex. The earlier project log is preserved in PHASE_2_PROMPT_LOG.md. Entries below summarize the actual requests in this conversation, followed by the implementation and verification. They are paraphrases unless quoted.
 
-## Prompt 1 – Project structure
-**Prompt:** "Using the attached whiteboard wireframes (quest battle scene, pull gamble screen, home/inventory room, world map), design a multi-file plain HTML/CSS/JS project with separate view modules per screen, a shared state file, a stubs file for core logic, and a router."
-**Result:** Folder layout (`index.html`, `css/`, `js/state.js`, `js/stubs.js`, `js/main.js`, `js/views/*`).
-**Manual edits:** None.
+| Request | Implementation outcome |
+|---|---|
+| Replace the default swing with the supplied sword, have the fox fire eight projectiles with a dodge opening, make its charge reach the chicken’s position, clear the quest overlay, and turn attacking snakes toward the chicken. | The attack draws a directional sword. The fox records a target during its wind-up, alternates charge and wave attacks, and leaves two adjacent lanes open. The HUD is transparent and the snake sprite follows its attack direction. |
+| Show the supplied drumstick and JSON-backed chicken facts while the quest loads. Mark Map, Cabin and Pull as coming soon. Give the small map quest option the same video-game-style interaction. | Both entries use the same confirmation and asset-loading flow. Locked actions open a dialog without replacing the active scene. |
+| “based on the phase 3 logic implementation part add/update the deliverable parts for this assignment” | Reviewed the live quest path against the rubric, extracted the targeting rule, consolidated combat values, removed obsolete battle mocks, fixed movement input during dialogs, and assembled the draft and logs. |
 
-## Prompt 2 – Battle screen
-**Prompt:** "Generate battle.js: sky with sun and clouds, grass ground, a 'quest 1' box top-left, a house button, a chicken with a sword, a snake and a fox each with a health bar. Use stub functions for attack results."
-**Result:** `js/views/battle.js` + related CSS.
-**Manual edits:** None yet.
+## Integration and debugging record
 
-## Prompt 3 – Pull gamble screen
-**Prompt:** "Generate gacha.js: title 'Pull gamble', text 'Each pull is 10 eggs', a Special prize area, and Pull x1 / Pull x10 buttons that call a stub and show results."
-**Result:** `js/views/gacha.js`.
-**Manual edits:** None yet.
+| Issue found during review | Correction and observed result |
+|---|---|
+| Phase 2 documented hard-coded enemy HP and an attack stub even though the playable battle had separate rules. | Removed the unused battle and quest mocks. The view now reads shared quest values. The browser check reached the 340-HP fox after ten snake defeats. |
+| Target selection allocated several arrays and sorted every candidate for each swing. | Replaced the pipeline with a single pass. Focused checks selected the closer forward enemy, rejected out-of-range enemies and switched sides when facing changed. |
+| The battle paused during a dialog, but the shared keyboard listener could still record a new direction. | Added a dialog check to movement keydown. A focused input check held position after a blocked keypress and moved after a fresh keypress. |
 
-## Prompt 4 – Home / inventory screen
-**Prompt:** "Generate home.js: a green room with fridge, chest, table, bed. Clicking the chest toggles an inventory panel from a stub; an 'Add furniture' button adds an item."
-**Result:** `js/views/home.js`.
-**Manual edits:** None yet.
+## Executed checks
 
-## Prompt 5 – Map screen
-**Prompt:** "Generate map.js: a winding path connecting forest, town, clouds, palace. Clicking a node calls a travel stub; show a message if locked."
-**Result:** `js/views/map.js`.
-**Manual edits:** None yet.
+A scripted Chrome session exercised the UI. For combat, a temporary test fixture placed enemies within reach and advanced cooldowns between strikes. This checked event handling and game state separately from real-time player skill. The submitted app contains no fixture or test controls.
 
-## Prompt 6 – Router and stubs
-**Prompt:** "Write main.js with navigate(), toast(), and egg counter, and stubs.js with placeholder functions returning hard-coded values."
-**Result:** `js/main.js`, `js/stubs.js`.
-**Manual edits:** None yet.
+| Check | Observed result |
+|---|---|
+| Open Map, Cabin and Pull, then dismiss each | Each displayed Coming soon and kept the current town session. |
+| Enter from the floating marker and from the menu | Both showed the drumstick and a fact before the quest canvas appeared. |
+| Swing at empty space, then hit a snake and immediately swing again | A miss displayed feedback. The first valid hit left 25 HP. The immediate repeat dealt no damage. |
+| Defeat ten snakes, then the fox | The HUD reached 10/10, the fox started at 340 HP, and victory added 100 eggs once. |
+| Apply two hits in the same protection interval, then enough spaced hits for defeat | The second immediate hit was ignored. Defeat stopped at zero HP with no reward. Restart restored 100 HP and cleared the boss and enemies. |
 
-## Reflection notes (Phase 2)
-- What the LLM did well:
-- What needed manual fixing:
+## Group manual playtest
 
-## Quest polish
+Record the tester, browser and actual result after each hands-on run. The automated checks above do not establish whether dodge timing feels fair.
 
-Town and the side-scrolling forest quest now share keyboard and click-to-walk logic, facing, and the walking hop. The east road enters the forest directly. The forest strip uses a tighter crop for a smoother repeating road. Defeat leaves the roast sprite where Ori fell and displays a nonmodal You're BBQ sign with a restart button. A completed run awards 100 eggs.
+| Action | What to look for | Tester’s observation |
+|---|---|---|
+| Walk east into the sign, cancel, leave the zone and return | Cancel keeps the chicken in town. Re-entry offers the quest again. | |
+| At the fox, move after the charge mark appears and cross into the shockwave opening | The fox stops at the mark. The chicken can pass through the visible gap without damage. | |
+| Open a locked feature during combat, press a movement key, release it and dismiss | The fight resumes at the same position, without unintended movement. | |
