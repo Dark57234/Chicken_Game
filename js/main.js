@@ -10,6 +10,7 @@
   const locationTitle = document.getElementById("location-title");
   const instructionsEl = document.querySelector(".instructions");
   const screenTitles = {
+    clouds: "CLOUD MAP",
     town: "CHICKEN TOWN",
     battle: "QUEST BATTLE",
     gacha: "EGG SUMMONS",

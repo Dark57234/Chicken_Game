@@ -165,6 +165,7 @@
         if (result === "victory") {
           Game.state.eggs += WIN_REWARD;
           Game.ui.updateEggs();
+          Game.logic.completeQuest("forest"); // unlocks the clouds and palace on the map
         }
         outcome.classList.toggle("quest-defeat-sign", result === "defeat");
         outcome.classList.remove("hidden");

@@ -43,21 +43,70 @@
     return Game.state.inventory.slice();
   };
 
-  /** Map: travel to a location. Mock: always allowed except the Palace. */
-  L.travelTo = function (locationId) {
-    // TODO(Phase 3): unlock rules based on quest progress
-    if (locationId === "palace") return { ok: false, error: "The Palace is locked. Finish more quests!" };
-    Game.state.location = locationId;
-    return { ok: true, location: locationId };
+  /* ---------------- World map (Images/World_Map.png, 480 x 300) ----------------
+   * Coordinates are MAP pixels and mark where the chicken's feet stand.
+   * PATH is the road the chicken walks, in order: town -> forest -> clouds -> palace.
+   * Points with a `loc` are stops; the others only bend the road.
+   */
+  const LOCATIONS = [
+    { id: "town", name: "Chicken Town", short: "Town", action: "Enter town",
+      blurb: "Home sweet home. Cottages, the corner shop and the big chicken statue." },
+    { id: "forest", name: "Whispering Forest", short: "Forest", action: "Start quest",
+      blurb: "Snakes hide between the trees, and a fox boss guards the road east." },
+    { id: "clouds", name: "The Clouds", short: "Clouds", action: "Enter the clouds", requires: "forest",
+      blurb: "Past the forest the road sinks deep into the clouds before climbing back out toward the castle." },
+    { id: "palace", name: "Cloud Palace", short: "Palace", labelBelow: true, action: "Knock on the gate", requires: "forest",
+      blurb: "Over the old stone bridge, the castle at the edge of the clouds. Its gate is still shut tight." }
+  ];
+  const PATH = [
+    { x: 78, y: 146, loc: "town" },                              // sand ring by the statue
+    { x: 98, y: 141 }, { x: 116, y: 135 }, { x: 128, y: 132 },  // town's east sand path
+    { x: 146, y: 141 },                                          // into the trees (no path drawn here)
+    { x: 168, y: 151, loc: "forest" },                           // beside the pond
+    { x: 200, y: 158 }, { x: 228, y: 168 },
+    { x: 236, y: 180 }, { x: 240, y: 194 },                      // down the sandy clearing
+    { x: 248, y: 218 }, { x: 258, y: 238 },                      // into the clouds
+    { x: 272, y: 250, loc: "clouds" },
+    { x: 284, y: 232 }, { x: 276, y: 206 },                      // back out of the clouds
+    { x: 268, y: 188 }, { x: 258, y: 162 }, { x: 262, y: 138 }, { x: 274, y: 126 }, // up the sand
+    { x: 288, y: 121 }, { x: 300, y: 117 }, { x: 311, y: 116 }, { x: 322, y: 118 }, { x: 332, y: 123 }, // over the bridge
+    { x: 334, y: 138 }, { x: 342, y: 148 }, { x: 356, y: 151 },  // sand path round to the gate
+    { x: 368, y: 146, loc: "palace" }
+  ];
+  const QUEST_NAMES = { forest: "the forest quest" };
+
+  /** Quest progress: has this quest been won at least once? */
+  L.isCleared = function (questId) {
+    return (Game.state.cleared || []).includes(questId);
   };
 
-  /** Map: static list of locations in path order (forest → town → clouds → palace). */
+  /** Quest progress: called by the battle view after a victory. */
+  L.completeQuest = function (questId) {
+    Game.state.cleared = Game.state.cleared || [];
+    if (!Game.state.cleared.includes(questId)) Game.state.cleared.push(questId);
+  };
+
+  /** Map: every location in road order, with its position and lock state. */
   L.getLocations = function () {
-    return [
-      { id: "forest", name: "Forest", x: 8, y: 30 },
-      { id: "town", name: "Town", x: 32, y: 78 },
-      { id: "clouds", name: "Clouds", x: 62, y: 72 },
-      { id: "palace", name: "Palace", x: 92, y: 32 }
-    ];
+    return LOCATIONS.map(function (loc) {
+      const p = PATH.find(pt => pt.loc === loc.id);
+      return { ...loc, x: p.x, y: p.y, locked: !!loc.requires && !L.isCleared(loc.requires) };
+    });
+  };
+
+  /** Map: the road as a list of points (copies, safe to read). */
+  L.getMapPath = function () {
+    return PATH.map(pt => ({ ...pt }));
+  };
+
+  /** Map: travel to a location. Locked locations stay out of reach. */
+  L.travelTo = function (locationId) {
+    const loc = L.getLocations().find(l => l.id === locationId);
+    if (!loc) return { ok: false, error: "That place isn't on the map." };
+    if (loc.locked) {
+      return { ok: false, error: `${loc.name} is locked. Clear ${QUEST_NAMES[loc.requires] || "more quests"} first!` };
+    }
+    Game.state.location = locationId;
+    return { ok: true, location: locationId };
   };
 })(window.Game);

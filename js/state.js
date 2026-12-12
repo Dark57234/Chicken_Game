@@ -14,6 +14,7 @@ window.Game = {
     eggs: 100,
     questLevel: 1,
     location: "town",
+    cleared: [],          // ids of quests won at least once (unlocks map areas)
     player: { name: "Lil Hen", hp: 100, maxHp: 100 },
     inventory: [
       { id: "sword", name: "Wooden Sword", icon: "🗡️", qty: 1 },
