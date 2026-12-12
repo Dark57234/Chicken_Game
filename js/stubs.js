@@ -43,12 +43,6 @@
     return Game.state.inventory.slice();
   };
 
-  /** Home: place a new piece of furniture in the room (mock: always succeeds). */
-  L.addFurniture = function () {
-    // TODO(Phase 3): choose from owned furniture, validate placement
-    return { ok: true, item: { id: "plant", name: "Potted Plant", icon: "🪴" } };
-  };
-
   /** Map: travel to a location. Mock: always allowed except the Palace. */
   L.travelTo = function (locationId) {
     // TODO(Phase 3): unlock rules based on quest progress

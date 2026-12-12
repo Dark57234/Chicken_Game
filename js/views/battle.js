@@ -14,8 +14,6 @@
 
   const backgroundImage = new Image();
   backgroundImage.dataset.path = "Images/Quest_Background.png";
-  const chickenImage = new Image();
-  chickenImage.dataset.path = "Images/OriChicken.png";
   const snakeImage = new Image();
   snakeImage.dataset.path = "Images/Snake_enemy1.png";
   const swordImage = new Image();
@@ -29,7 +27,7 @@
 
   Game.views.battle = {
     async prepare(onProgress) {
-      const art = [backgroundImage, chickenImage, snakeImage, swordImage, foxImage, roastedImage];
+      const art = [backgroundImage, snakeImage, swordImage, foxImage, roastedImage];
       let loaded = 0;
       await Promise.all(art.map(async image => {
         if (!image.naturalWidth) image.src = image.dataset.path;
@@ -46,7 +44,7 @@
           <canvas class="quest-canvas" tabindex="0" aria-label="Move the chicken with WASD, arrow keys, or click. Attack with J."></canvas>
           <div class="quest-hud">
             <div class="quest-hud-card">
-              <div class="quest-hud-heading"><strong>CHICKEN</strong><span id="quest-player-health">100 / 100 HP</span></div>
+              <div class="quest-hud-heading"><strong>LIL HEN</strong><span id="quest-player-health">100 / 100 HP</span></div>
               <div class="quest-health-track"><i id="quest-player-health-fill"></i></div>
               <p id="quest-progress">Snakes defeated: 0 / 10</p>
             </div>
@@ -540,7 +538,7 @@
           drawImageSprite(roastedImage, null, player.x, player.y, player.size * 1.52, player.size * .95, player.facing);
         } else {
           const hop = player.moving ? Math.abs(Math.sin(player.t * 14)) * 2 * movementScale : 0;
-          drawImageSprite(chickenImage, null, player.x, player.y - hop, player.size, player.size, player.facing);
+          Game.hen.draw(ctx, player.x, player.y - hop, player.size, player.facing);
         }
         ctx.globalAlpha = 1;
         if (player.attackTimer > 0 && ready(swordImage)) {

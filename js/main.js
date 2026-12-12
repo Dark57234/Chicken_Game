@@ -18,7 +18,7 @@
   };
   const prompt = document.getElementById("game-prompt");
   const enter = prompt.querySelector('[value="enter"]');
-  const locked = { home: "Cabin", map: "Map", gacha: "Pull" };
+  const locked = { gacha: "Pull" };
   let lastFact = "";
   let loading = false;
   Game.ui.promptOpen = () => prompt.open;
@@ -51,7 +51,7 @@
     screenEl.innerHTML = `<section class="quest-loading" aria-labelledby="loading-title">
       <div><img src="Images/quest-drumstick.png" alt="">
       <h1 id="loading-title">Loading forest quest</h1>
-      <progress max="6" value="0" aria-label="Quest artwork loaded"></progress>
+      <progress max="5" value="0" aria-label="Quest artwork loaded"></progress>
       <p><strong>Chicken fact</strong><span id="loading-fact"></span></p></div></section>`;
     const fact = screenEl.querySelector("#loading-fact");
     const bar = screenEl.querySelector("progress");

@@ -1,6 +1,6 @@
 /**
  * views/map.js – World map screen (wireframe 4).
- * Winding gold path: forest → town → clouds → Palace. Click a node to travel.
+ * The player sprite marks the currently selected location.
  */
 (function (Game) {
   Game.views.map = {
@@ -14,12 +14,20 @@
                       stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"
                       style="stroke-width:5px"/>
           </svg>
-          ${locs.map(l => `
-            <button class="map-node ${l.id === Game.state.location ? "current" : ""}"
-                    data-loc="${l.id}" style="left:${l.x}%;top:${l.y}%">
-              ${l.name}<span class="dot"></span>
-            </button>`).join("")}
+          ${locs.map(function (loc) {
+            const current = loc.id === Game.state.location;
+            return `
+              <button class="map-node${current ? " current" : ""}" type="button"
+                      ${current ? 'aria-current="location"' : ""}
+                      data-loc="${loc.id}" style="--map-x:${loc.x}%;top:${loc.y}%">
+                ${loc.name}
+                ${current ? '<canvas width="40" height="40" aria-hidden="true"></canvas>' : '<span class="dot"></span>'}
+              </button>`;
+          }).join("")}
         </section>`;
+
+      const marker = root.querySelector(".map-node canvas");
+      if (marker) Game.hen.draw(marker.getContext("2d"), 20, 40, 40, 1);
 
       root.querySelectorAll(".map-node").forEach(btn => {
         btn.onclick = () => {

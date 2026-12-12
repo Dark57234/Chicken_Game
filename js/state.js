@@ -14,16 +14,10 @@ window.Game = {
     eggs: 100,
     questLevel: 1,
     location: "town",
-    player: { name: "Hero Chicken", hp: 100, maxHp: 100 },
+    player: { name: "Lil Hen", hp: 100, maxHp: 100 },
     inventory: [
       { id: "sword", name: "Wooden Sword", icon: "🗡️", qty: 1 },
       { id: "feed", name: "Golden Feed", icon: "🌾", qty: 3 }
-    ],
-    furniture: [
-      { id: "fridge", name: "Fridge", icon: "🚪" },
-      { id: "chest", name: "Chest", icon: "🧰" },
-      { id: "bed", name: "Bed", icon: "🛏️" },
-      { id: "table", name: "Table", icon: "🪑" }
     ]
   }
 };

@@ -1,6 +1,6 @@
 /**
  * views/town.js – Main Town (walkable overworld).
- * Uses Images/Main_Town.png as the map and Images/OriChicken.png as the player.
+ * Uses Images/Main_Town.png as the map and the shared Lil Hen sprite.
  *
  * - The map is drawn zoomed in (pixel-art, no smoothing) with a camera that
  *   follows the chicken sideways and is locked vertically, so the cloud bank
@@ -60,7 +60,6 @@
 
   // Images are loaded once and shared
   const townImg = new Image(); townImg.src = "Images/Main_Town.png";
-  const henImg = new Image();  henImg.src = "Images/OriChicken.png";
 
   let cleanup = null; // tears down the previous render's loop + listeners
 
@@ -179,12 +178,8 @@
         ctx.fill();
         const hop = hen.moving ? Math.abs(Math.sin(hen.t * 14)) * 2 : 0;
         const w = SPRITE * scale;
-        ctx.save();
-        ctx.translate(px, py - hop * scale);
-        ctx.scale(hen.facing, 1);
-        // sprite's visible pixels end ~1px above its bottom edge; nudge so feet sit on the point
-        if (henImg.naturalWidth) ctx.drawImage(henImg, -w / 2, -w + scale, w, w);
-        ctx.restore();
+        // The sprite has one transparent row below its feet.
+        Game.hen.draw(ctx, px, py - hop * scale + scale, w, hen.facing);
       }
 
       function loop(now) {
