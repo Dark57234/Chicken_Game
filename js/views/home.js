@@ -1,12 +1,16 @@
 /* The cottage chest opens the wardrobe and inventory. */
 (function (Game) {
-  function choices(name, options, selected) {
+  // Options you do not own yet are shown locked. Pulls unlock them.
+  function choices(name, kind, options, selected) {
     return Object.entries(options).map(function ([id, option]) {
-      const swatch = option.shades
-        ? `<span class="feather-swatch" style="background-color: ${option.shades[0]}"></span>` : "";
-      return `<label class="wardrobe-choice">
-        <input type="radio" name="${name}" value="${id}" ${id === selected ? "checked" : ""}>
-        <span>${swatch}${option.name}</span>
+      const owned = Game.logic.owns(kind, id);
+      let swatch = "";
+      if (option.shades) swatch = `<span class="feather-swatch" style="background-color: ${option.shades[0]}"></span>`;
+      else if (option.src) swatch = `<img class="skin-thumb" src="${option.src}" alt="">`;
+      const label = owned ? option.name : `🔒 ${option.name}`;
+      return `<label class="wardrobe-choice${owned ? "" : " locked"}">
+        <input type="radio" name="${name}" value="${id}" ${id === selected ? "checked" : ""} ${owned ? "" : "disabled"}>
+        <span>${swatch}${label}</span>
       </label>`;
     }).join("");
   }
@@ -43,11 +47,15 @@
               <div class="wardrobe-options">
                 <fieldset>
                   <legend>Feather color</legend>
-                  <div class="wardrobe-choices">${choices("color", Game.hen.colors, look.color)}</div>
+                  <div class="wardrobe-choices">${choices("color", "colors", Game.hen.colors, look.color)}</div>
                 </fieldset>
                 <fieldset>
                   <legend>Outfit</legend>
-                  <div class="wardrobe-choices">${choices("outfit", Game.hen.outfits, look.outfit)}</div>
+                  <div class="wardrobe-choices">${choices("outfit", "outfits", Game.hen.outfits, look.outfit)}</div>
+                </fieldset>
+                <fieldset>
+                  <legend>Skin</legend>
+                  <div class="wardrobe-choices">${choices("skin", "skins", Game.hen.skins, look.skin)}</div>
                 </fieldset>
               </div>
             </section>
@@ -74,12 +82,10 @@
       function drawHen(canvas) {
         const ctx = canvas.getContext("2d");
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        Game.hen.draw(ctx, canvas.width / 2, canvas.height, canvas.width, 1);
+        // Fit the sprite inside the canvas, keeping its proportions (skins can be taller than wide).
+        const width = Math.min(canvas.width, canvas.height / Game.hen.aspect());
+        Game.hen.draw(ctx, canvas.width / 2, canvas.height, width, 1);
       }
-
-      const scene = root.querySelector(".cottage-scene");
-      const shadow = root.querySelector(".cottage-shadow");
-      const jumpButton = root.querySelector("#jump");
 
       // Feet use a 400 by 400 grid so the floor and bed line up at every size.
       const size = 400;
@@ -136,6 +142,7 @@
             (height === 0 || surfaceAt(hen.x, hen.y) === trunk)) openChest();
       }
 
+      // Resolve walking and jump height together so furniture can act as a landing surface.
       function updateMovement(dt) {
         if (walker.keys.size) destination = null;
         if (destination) {
@@ -183,6 +190,10 @@
         frame = requestAnimationFrame(animate);
       }
 
+      const scene = root.querySelector(".cottage-scene");
+      const shadow = root.querySelector(".cottage-shadow");
+      const jumpButton = root.querySelector("#jump");
+
       scene.onclick = function (event) {
         if (chest.contains(event.target) || dialog.open) return;
         const rect = scene.getBoundingClientRect();
@@ -209,10 +220,15 @@
       window.addEventListener("keydown", onKeyDown);
       scene.focus({ preventScroll: true });
       frame = requestAnimationFrame(animate);
+
+      // Redraw when a skin picture finishes loading.
+      const onHenLook = function () { drawHen(preview); drawHen(cabinHen); };
+      document.addEventListener("hen-look", onHenLook);
       cleanup = function () {
         cancelAnimationFrame(frame);
         walker.detach();
         window.removeEventListener("keydown", onKeyDown);
+        document.removeEventListener("hen-look", onHenLook);
       };
 
       chest.onclick = openChest;
@@ -221,7 +237,8 @@
       wardrobe.addEventListener("change", function () {
         Game.hen.setLook(
           wardrobe.querySelector('[name="color"]:checked').value,
-          wardrobe.querySelector('[name="outfit"]:checked').value
+          wardrobe.querySelector('[name="outfit"]:checked').value,
+          wardrobe.querySelector('[name="skin"]:checked').value
         );
         drawHen(preview);
         drawHen(cabinHen);

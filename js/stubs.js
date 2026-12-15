@@ -1,45 +1,163 @@
-/**
- * stubs.js – FUNCTIONAL STUBS (Phase 2).
- * Placeholder core-logic functions that return hard-coded / mock values.
- * Views call these instead of real logic; Phase 3 replaces the bodies
- * while keeping the signatures and return shapes stable.
- */
+/** Shared rules for pulls, inventory and world travel. Combat lives in battle.js. */
 (function (Game) {
   const L = Game.logic;
 
-  /** Battle: player attacks the current enemy. Returns mock damage numbers. */
-  L.attack = function (enemyId) {
-    // TODO(Phase 3): real damage formula, enemy AI, win/lose conditions
-    return { enemyId, damageDealt: 10, damageTaken: 5, enemyHp: 60, enemyDefeated: false };
+  /* ---------------- Pull (gacha) ----------------
+   * Base odds per pull: Legendary 1%, Epic 7%, Rare 22%, Common 70%.
+   * Soft pity: from pull 50 with no Legendary the chance climbs 7% a pull.
+   * Hard pity: pull 60 is always a Legendary.
+   * Epic or better is guaranteed every 10 pulls.
+   * Pull x10 always includes at least one Rare or better.
+   * Counters and owned cosmetics are saved in localStorage.
+   */
+  const PULL_COST = 10;
+  const SAVE_KEY = "chicken-town.pulls";
+  const ODDS = { legendary: 0.01, epic: 0.07, rare: 0.22 };
+  const PITY = { softFrom: 50, hard: 60, epicEvery: 10 };
+  const DUPLICATE_EGGS = { rare: 20, epic: 50, legendary: 200 };
+  // Cosmetic prizes are stored in Game.state.owned by kind: colors, outfits, skins.
+  const PRIZES = {
+    common: [{ kind: "item", id: "feed", name: "Golden Feed", icon: "🌾" }],
+    rare: [
+      { kind: "outfits", id: "scarf", name: "Blue scarf", icon: "🧣" },
+      { kind: "colors", id: "rose", name: "Rosy feathers", icon: "🌸" },
+      { kind: "colors", id: "lavender", name: "Lavender feathers", icon: "💜" },
+      { kind: "colors", id: "mint", name: "Mint feathers", icon: "🍃" }
+    ],
+    epic: [
+      { kind: "outfits", id: "straw", name: "Straw hat", icon: "👒" },
+      { kind: "outfits", id: "crown", name: "Gold crown", icon: "👑" },
+      { kind: "colors", id: "golden", name: "Golden feathers", icon: "✨" }
+    ],
+    legendary: [
+      { kind: "skins", id: "bone", name: "Bone Hen", icon: "💀", image: "Images/Bone_Hen.png" }
+    ]
   };
 
-  /** Quest: info about the current quest shown in the quest box. */
-  L.getQuest = function () {
-    // TODO(Phase 3): load from quest table by Game.state.questLevel
-    return { level: 1, title: "Defeat the Snake and the Fox", enemies: [
-      { id: "snake", name: "Snake", icon: "🐍", hp: 60, maxHp: 100 },
-      { id: "fox", name: "Fox", icon: "🦊", hp: 80, maxHp: 100 }
-    ]};
-  };
+  // Only restore possible counter values. A guarantee resets its counter to zero.
+  function readCounter(value, limit) {
+    return Number.isInteger(value) && value >= 0 && value < limit ? value : 0;
+  }
 
-  /** Gacha: pull `count` times (each pull costs 10 eggs). Mock results only. */
-  L.pull = function (count) {
-    // TODO(Phase 3): real drop table, rarity odds, pity counter
-    const cost = count * 10;
-    if (Game.state.eggs < cost) return { ok: false, error: "Not enough eggs!", items: [] };
+  function loadPulls() {
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+    } catch {
+      Game.state.pullNotice = "Saved pulls could not be read. Using starter settings.";
+    }
+    const owned = { colors: { classic: true }, outfits: { none: true }, skins: { none: true } };
+    for (const kind of Object.keys(owned)) {
+      const part = saved?.owned?.[kind];
+      // Ignore unknown keys and keep the starter appearance available.
+      for (const prize of Object.values(PRIZES).flat()) {
+        if (prize.kind === kind && part?.[prize.id] === true) owned[kind][prize.id] = true;
+      }
+    }
+    Game.state.owned = owned;
+    Game.state.pity = {
+      sinceLegendary: readCounter(saved?.pity?.sinceLegendary, PITY.hard),
+      sinceEpic: readCounter(saved?.pity?.sinceEpic, PITY.epicEvery)
+    };
+    if (saved && Object.keys(Game.state.pity).some(key =>
+      saved.pity?.[key] !== Game.state.pity[key])) {
+      Game.state.pullNotice = "Invalid saved pull counters were reset to zero.";
+    }
+  }
+
+  function savePulls() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ pity: Game.state.pity, owned: Game.state.owned }));
+    } catch { /* storage unavailable: pulls still work this session */ }
+  }
+
+  /** Legendary chance for the n-th pull since the last Legendary (n starts at 1). */
+  function legendaryChance(n) {
+    if (n >= PITY.hard) return 1;
+    if (n >= PITY.softFrom) return Math.min(1, ODDS.legendary + 0.07 * (n - PITY.softFrom + 1));
+    return ODDS.legendary;
+  }
+
+  /** Pick the tier of one pull (pity counters are updated elsewhere). */
+  function pullTier() {
+    const pity = Game.state.pity;
+    if (Math.random() < legendaryChance(pity.sinceLegendary + 1)) return "legendary";
+    if (pity.sinceEpic + 1 >= PITY.epicEvery) return "epic";
+    // Epic and Rare share the rest of the roll, so the base odds stay exact.
+    const x = Math.random() * (1 - ODDS.legendary);
+    if (x < ODDS.epic) return "epic";
+    if (x < ODDS.epic + ODDS.rare) return "rare";
+    return "common";
+  }
+
+  function advancePity(tier) {
+    const pity = Game.state.pity;
+    pity.sinceLegendary = tier === "legendary" ? 0 : pity.sinceLegendary + 1;
+    pity.sinceEpic = tier === "legendary" || tier === "epic" ? 0 : pity.sinceEpic + 1;
+  }
+
+  /** Grant one prize of a tier. Owned cosmetics turn into eggs instead. */
+  function grant(tier) {
+    const pool = PRIZES[tier];
+    const prize = pool[Math.floor(Math.random() * pool.length)];
+    const base = { tier, name: prize.name, icon: prize.icon, image: prize.image };
+    if (prize.kind === "item") {
+      const slot = Game.state.inventory.find(i => i.id === prize.id);
+      if (slot) slot.qty += 1;
+      else Game.state.inventory.push({ id: prize.id, name: prize.name, icon: prize.icon, qty: 1 });
+      return { ...base, dupe: false, eggs: 0 };
+    }
+    const owned = Game.state.owned[prize.kind];
+    if (owned[prize.id]) {
+      const eggs = DUPLICATE_EGGS[tier];
+      Game.state.eggs += eggs;
+      return { ...base, dupe: true, eggs };
+    }
+    owned[prize.id] = true;
+    return { ...base, dupe: false, eggs: 0 };
+  }
+
+  /** Pull `count` times (10 eggs each). Returns { ok, cost, items } in pull order. */
+  Game.logic.pull = function (count) {
+    // Validate before charging or rolling. A negative cost would credit free eggs.
+    if (count !== 1 && count !== 10) {
+      return { ok: false, error: "Choose Pull x1 or Pull x10.", items: [] };
+    }
+    const cost = count * PULL_COST;
+    if (Game.state.eggs < cost) return { ok: false, error: `Need ${cost} eggs for this pull. You have ${Game.state.eggs}. Win a quest to earn more.`, items: [] };
     Game.state.eggs -= cost;
-    const mock = [
-      { name: "Straw Hat", icon: "👒", special: false },
-      { name: "Tiny Table", icon: "🪑", special: false },
-      { name: "Golden Crown", icon: "👑", special: true }
-    ];
-    const items = Array.from({ length: count }, (_, i) => mock[i % mock.length]);
+    const tiers = [];
+    for (let i = 0; i < count; i++) {
+      let tier = pullTier();
+      // Pull x10 guarantee: the last pull becomes Rare or better if the batch has none.
+      if (count >= 10 && i === count - 1 && tier === "common" && tiers.every(t => t === "common")) tier = "rare";
+      advancePity(tier);
+      tiers.push(tier);
+    }
+    const items = tiers.map(grant);
+    savePulls();
     return { ok: true, cost, items };
   };
 
+  /** Pity counters for the Pull screen. */
+  Game.logic.getPity = function () {
+    const pity = Game.state.pity;
+    return { sinceLegendary: pity.sinceLegendary, sinceEpic: pity.sinceEpic, hard: PITY.hard, softFrom: PITY.softFrom, epicEvery: PITY.epicEvery };
+  };
+
+  /** Base odds for display. */
+  Game.logic.odds = { ...ODDS, common: 1 - ODDS.legendary - ODDS.epic - ODDS.rare };
+
+  /** True when the player owns a cosmetic (kind: colors | outfits | skins). */
+  Game.logic.owns = function (kind, id) {
+    return !!Game.state.owned?.[kind]?.[id];
+  };
+
+  loadPulls();
+
   /** Home: list stored inventory items. */
   L.getInventory = function () {
-    // TODO(Phase 3): persist to localStorage
+    // Return a separate list so the cabin can sort without changing slot order.
     return Game.state.inventory.slice();
   };
 

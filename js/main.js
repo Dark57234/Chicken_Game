@@ -19,7 +19,6 @@
   };
   const prompt = document.getElementById("game-prompt");
   const enter = prompt.querySelector('[value="enter"]');
-  const locked = { gacha: "Pull" };
   let lastFact = "";
   let loading = false;
   Game.ui.promptOpen = () => prompt.open;
@@ -41,11 +40,12 @@
 
   const offlineFacts = JSON.parse(document.getElementById("offline-chicken-facts").textContent);
   const factsReady = location.protocol === "file:" ? Promise.resolve(offlineFacts) :
-    fetch("data/chicken-facts.json").then(r => r.json()).then(items =>
+    fetch("data/chicken-facts.json", { signal: window.AbortSignal?.timeout?.(4000) }).then(r => r.json()).then(items =>
       Array.isArray(items) && items.some(x => typeof x === "string" && x.trim()) ?
         items.filter(x => typeof x === "string" && x.trim()) : offlineFacts
     ).catch(() => offlineFacts);
 
+  // Keep scene changes disabled until art is ready or the player can retry.
   async function loadBattle() {
     loading = true;
     document.querySelector(".top-bar").inert = true;
@@ -98,9 +98,8 @@
   /** Switch to a screen by name (town | battle | gacha | home | map). */
   Game.navigate = function (name) {
     if (loading || prompt.open) return;
-    if (locked[name]) { showPrompt(locked[name], "Coming soon", false); return; }
     const view = Game.views[name];
-    if (!view) { Game.ui.toast(`Unknown screen: ${name}`); return; }
+    if (!Object.hasOwn(Game.views, name) || typeof view?.render !== "function") { Game.ui.toast(`Unknown screen: ${name}`); return; }
     Game.views[Game.state.screen]?.unmount?.();
     Game.state.screen = name;
     screenEl.dataset.screen = name;

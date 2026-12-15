@@ -6,6 +6,7 @@
   const FOX_SOURCE = { x: 60, y: 180, w: 1080, h: 1080 };
   const MAX_SNAKES = 10;
   const WIN_REWARD = 100;
+  const FOX_HP = 340;
   const SNAKE_DAMAGE = 10;
   const BOSS_DAMAGE = 30;
   const PLAYER_SNAKE_DAMAGE = 25;
@@ -49,7 +50,7 @@
               <p id="quest-progress">Snakes defeated: 0 / 10</p>
             </div>
             <div class="quest-hud-card fox-hud hidden" id="fox-hud">
-              <div class="quest-hud-heading"><strong>FOX BOSS</strong><span id="quest-fox-health">340 / 340 HP</span></div>
+              <div class="quest-hud-heading"><strong>FOX BOSS</strong><span id="quest-fox-health">${FOX_HP} / ${FOX_HP} HP</span></div>
               <div class="quest-health-track fox-health-track"><i id="quest-fox-health-fill"></i></div>
             </div>
           </div>
@@ -90,7 +91,7 @@
       const walker = Game.walker.create({
         x: 0, y: 0, speed: () => TOWN_SPEED * movementScale,
         move: movePlayer,
-        isPaused: () => phase !== "snakes" && phase !== "boss"
+        isPaused: () => Game.ui.promptOpen() || (phase !== "snakes" && phase !== "boss")
       });
       const player = Object.assign(walker.hen, {
         hp: 100, size: 72,
@@ -147,11 +148,12 @@
         playerHealthFill.style.width = `${player.hp}%`;
         progressText.textContent = `Snakes defeated: ${snakesDefeated} / ${MAX_SNAKES}`;
         if (boss) {
-          foxHealthText.textContent = `${boss.hp} / 340 HP`;
-          foxHealthFill.style.width = `${(boss.hp / 340) * 100}%`;
+          foxHealthText.textContent = `${boss.hp} / ${FOX_HP} HP`;
+          foxHealthFill.style.width = `${(boss.hp / FOX_HP) * 100}%`;
         }
       }
 
+      // Only the first terminal event can award eggs or unlock the road.
       function finishQuest(result) {
         if (phase === "victory" || phase === "defeat") return;
         phase = result;
@@ -211,7 +213,7 @@
         boss = {
           x: clamp(Math.max(player.x + width * .35, width * .82), 90, width - 90),
           y: player.y,
-          hp: 340,
+          hp: FOX_HP,
           size: clamp(height * .22, 112, 205),
           facing: -1,
           hitFlash: 0,
@@ -237,6 +239,7 @@
         }
       }
 
+      // Apply a swing to one reachable target and advance the encounter on a kill.
       function attack() {
         if ((phase !== "snakes" && phase !== "boss") || player.attackCooldown > 0) return;
         player.attackCooldown = .38;
@@ -606,3 +609,4 @@
     }
   };
 })(window.Game);
+

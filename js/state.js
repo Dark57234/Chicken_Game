@@ -5,10 +5,10 @@
  */
 window.Game = {
   views: {},   // view modules register here: Game.views.battle = { render() }
-  logic: {},   // functional stubs live here (see stubs.js)
+  logic: {},   // shared game rules (see stubs.js)
   ui: {},      // small UI helpers (toast, eggs counter) – see main.js
 
-  // Mock game state. Phase 3 will replace hard-coded values with real data.
+  // New session defaults. Pull ownership, pity and appearance load separately.
   state: {
     screen: "town",
     eggs: 100,

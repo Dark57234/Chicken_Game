@@ -37,3 +37,17 @@ Record the tester, browser and actual result after each hands-on run. The automa
 | Walk east into the sign, cancel, leave the zone and return | Cancel keeps the chicken in town. Re-entry offers the quest again. | |
 | At the fox, move after the charge mark appears and cross into the shockwave opening | The fox stops at the mark. The chicken can pass through the visible gap without damage. | |
 | Open a locked feature during combat, press a movement key, release it and dismiss | The fight resumes at the same position, without unintended movement. | |
+
+## Phase 4 | December 15, 2026
+
+**Tool** — ChatGPT Codex
+
+**User prompt, verbatim**
+
+> based on the phase 4 section add the requierments accordingly on the chicken game zip file
+
+**Work performed** — Compared page 4 of Vibe Coding Lab(3).pdf with Chicken_Game (3).zip. Reviewed the scripts loaded by the HTML, removed unused combat mocks, added validation and clearer feedback, documented the components and wrote the final report.
+
+**Verification and revision** — Created tests/phase4.cjs and ran five negative groups and two positive groups. Corrected a test expectation after comparing a fixed random draw to the Epic prize list. TEST_RESULTS.md distinguishes the automated checks from the browser playthrough still needed.
+
+**Student review** — Check the reconstructed Phase 1 scope against the original proposal and personalize the reflection and individual evaluation. Prior entries above reflect their original revisions.

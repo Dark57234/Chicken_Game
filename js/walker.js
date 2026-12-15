@@ -1,7 +1,7 @@
 /**
  * walker.js – shared walking logic (same rules as the town):
  * WASD / arrow keys, click-to-walk, wall sliding, hop animation, facing flip.
- * Used by town and quest. Pass in the collision test and speed; call
+ * Used by town, cabin and quest. Pass in the collision test and speed; call
  * update(dt) each frame and read `hen` to draw.
  */
 (function (Game) {

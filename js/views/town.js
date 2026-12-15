@@ -9,7 +9,7 @@
  * - Houses and other props are solid; walking up to a door opens a pop-up.
  *   Most doors say "you can't get in"; the cottage marked HOME_HOUSE leads to
  *   the Home screen.
- * - The right-hand road leads directly into the quest.
+ * - The right-hand road opens the same confirmation as the Quests button.
  *
  * All coordinates below are in MAP pixels (the source image is 480 x 320).
  * The chicken's position is its FEET point.

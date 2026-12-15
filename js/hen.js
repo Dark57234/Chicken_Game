@@ -53,10 +53,21 @@
       pixels: ["....o....", "o..olo..o", "loolmlool", "ollmgmllo", ".ommmmmo.", ".ooooooo."]
     }
   };
+  // Full-body skins replace the pixel hen with a picture. Skins are pull prizes.
+  const skins = {
+    none: { name: "Default" },
+    bone: { name: "Bone Hen", src: "Images/Bone_Hen.png" }
+  };
 
   function validChoice(options, value, fallback) {
     return typeof value === "string" && Object.prototype.hasOwnProperty.call(options, value)
       ? value : fallback;
+  }
+
+  // A choice counts only if it exists and the player owns it (see Game.logic.owns).
+  function choose(kind, options, value, fallback) {
+    const id = validChoice(options, value, fallback);
+    return Game.logic.owns(kind, id) ? id : fallback;
   }
 
   function loadLook() {
@@ -67,8 +78,9 @@
       // The wardrobe also works when browser storage is unavailable.
     }
     return {
-      color: validChoice(colors, saved?.color, "classic"),
-      outfit: validChoice(outfits, saved?.outfit, "none")
+      color: choose("colors", colors, saved?.color, "classic"),
+      outfit: choose("outfits", outfits, saved?.outfit, "none"),
+      skin: choose("skins", skins, saved?.skin, "none")
     };
   }
 
@@ -76,6 +88,22 @@
   const sprite = document.createElement("canvas");
   sprite.width = sprite.height = size;
   const spriteContext = sprite.getContext("2d");
+
+  // Skin pictures load once. When one finishes loading, the views redraw the hen.
+  const skinImages = {};
+  function skinImage(id) {
+    if (!skinImages[id]) {
+      const img = new Image();
+      img.onload = function () {
+        if (look.skin !== id) return;
+        paintLook();
+        document.dispatchEvent(new Event("hen-look"));
+      };
+      img.src = skins[id].src;
+      skinImages[id] = img;
+    }
+    return skinImages[id];
+  }
 
   function paintPixels(rows, palette, left, top) {
     rows.forEach(function (row, y) {
@@ -89,10 +117,19 @@
     });
   }
 
-  // Rebuild the tiny sprite only when the player chooses a new look.
+  // Rebuild the sprite only when the player chooses a new look.
   function paintLook() {
+    const skin = skins[look.skin];
+    if (skin.src) {
+      const img = skinImage(look.skin);
+      if (!img.complete || !img.naturalWidth) return; // onload paints it later
+      sprite.width = img.naturalWidth;
+      sprite.height = img.naturalHeight;
+      spriteContext.drawImage(img, 0, 0);
+      return;
+    }
+    sprite.width = sprite.height = size;
     const [light, middle, shadow] = colors[look.color].shades;
-    spriteContext.clearRect(0, 0, size, size);
     paintPixels(henPixels, {
       o: "#534015", l: light, m: middle, s: shadow,
       r: "#d8191b", y: "#fad000", d: "#a31114", e: "#000000"
@@ -105,9 +142,11 @@
     }
   }
 
-  function setLook(color, outfit) {
-    look.color = validChoice(colors, color, "classic");
-    look.outfit = validChoice(outfits, outfit, "none");
+  // Validate each choice before repainting and saving the shared character.
+  function setLook(color, outfit, skin) {
+    look.color = choose("colors", colors, color, "classic");
+    look.outfit = choose("outfits", outfits, outfit, "none");
+    look.skin = choose("skins", skins, skin, "none");
     paintLook();
     try {
       localStorage.setItem(storageKey, JSON.stringify(look));
@@ -117,15 +156,23 @@
   }
 
   // Canvas views share the same sprite, including its scale and facing behavior.
+  // The height follows the sprite's shape, so skin pictures keep their proportions.
   function draw(ctx, x, feetY, width, facing) {
+    const height = width * sprite.height / sprite.width;
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.translate(x, feetY);
     ctx.scale(facing, 1);
-    ctx.drawImage(sprite, -width / 2, -width, width, width);
+    ctx.drawImage(sprite, -width / 2, -height, width, height);
     ctx.restore();
   }
 
+  Object.keys(skins).forEach(function (id) { if (skins[id].src) skinImage(id); });
   paintLook();
-  Game.hen = { colors, outfits, getLook() { return { ...look }; }, setLook, draw };
+  Game.hen = {
+    colors, outfits, skins,
+    getLook() { return { ...look }; },
+    setLook, draw,
+    aspect() { return sprite.height / sprite.width; }
+  };
 })(window.Game);
